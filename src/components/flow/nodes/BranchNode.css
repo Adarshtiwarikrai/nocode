@@ -1,0 +1,83 @@
+.branch-node {
+  min-width: 150px;
+  min-height: 50px;
+  background: #ffffff;
+  border: none;
+  border-top: 3px solid;
+  border-radius: 10px;
+  cursor: move;
+  user-select: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 0 10px;
+}
+
+.branch-node:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
+}
+
+.branch-node.selected {
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.3), 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 10;
+}
+
+.branch-node.branch-if {
+  border-top-color: #10b981;
+}
+
+.branch-node.branch-elseif {
+  border-top-color: #f59e0b;
+}
+
+.branch-node.branch-else {
+  border-top-color: #8b5cf6;
+}
+
+.branch-node.branch-option {
+  border-top-color: #3b82f6;
+}
+
+.branch-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+}
+
+.branch-label {
+  font-weight: 600;
+  font-size: 11px;
+  color: #2196F3;
+  margin-bottom: 2px;
+}
+
+.branch-condition {
+  font-size: 10px;
+  color: #666;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 130px;
+}
+
+/* Dark mode support */
+.dark-mode .branch-node {
+  background: #1f2937;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.dark-mode .branch-node:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .branch-condition {
+  color: #e5e7eb;
+}
+

@@ -1,0 +1,120 @@
+.base-node {
+  min-width: 140px;
+  min-height: 70px;
+  background: #ffffff;
+  border: none;
+  border-radius: 12px;
+  cursor: move;
+  user-select: none;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  position: relative;
+  border-top: 3px solid;
+}
+
+.base-node:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
+}
+
+.base-node.selected {
+  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.3), 0 8px 24px rgba(0, 0, 0, 0.15);
+  z-index: 10;
+}
+
+.node-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px 10px 0 0;
+  color: white;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.05) 100%);
+  flex-shrink: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.node-icon {
+  font-size: 18px;
+}
+
+.node-label {
+  flex: 1;
+  text-align: center;
+}
+
+.node-content {
+  padding: 12px 14px;
+  font-size: 12px;
+  color: #374151;
+  background: #fafafa;
+  flex: 1;
+  min-height: 50px;
+  border-radius: 0 0 10px 10px;
+  line-height: 1.5;
+}
+
+.node-handle {
+  width: 14px;
+  height: 14px;
+  background: #ffffff;
+  border: 3px solid;
+  border-radius: 50%;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.node-handle:hover {
+  transform: scale(1.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.node-handle-input {
+  background: #ffffff;
+  border-color: #10b981;
+}
+
+.node-handle-input:hover {
+  background: #10b981;
+  border-color: #059669;
+}
+
+/* Node type color variations */
+.base-node[style*="border-top-color: rgb(33, 150, 243)"] .node-header {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.base-node[style*="border-top-color: rgb(76, 175, 80)"] .node-header {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.base-node[style*="border-top-color: rgb(255, 152, 0)"] .node-header {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.base-node[style*="border-top-color: rgb(156, 39, 176)"] .node-header {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+}
+
+/* Dark mode support */
+.dark-mode .base-node {
+  background: #1f2937;
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.dark-mode .base-node:hover {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .node-content {
+  background: #111827;
+  color: #e5e7eb;
+}
+

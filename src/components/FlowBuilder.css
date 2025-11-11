@@ -1,0 +1,161 @@
+.flow-builder {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #0f172a;
+}
+
+.flow-builder-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.flow-canvas {
+  flex: 1;
+  position: relative;
+  background: #f8fafc;
+  overflow: hidden;
+}
+
+.flow-canvas.dark-mode {
+  background: #0f172a;
+}
+
+/* React Flow overrides */
+.react-flow__node {
+  cursor: move;
+}
+
+.react-flow__handle {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  pointer-events: auto !important;
+  cursor: crosshair;
+  z-index: 1000 !important;
+}
+
+.react-flow__handle:hover {
+  transform: scale(1.4);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.react-flow__handle-connecting {
+  background: #f59e0b;
+  border-color: #d97706;
+  animation: pulse 1s infinite;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.6);
+}
+
+.react-flow__edge-path {
+  stroke-width: 2.5;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke-width: 3.5;
+  stroke: #8b5cf6;
+  filter: drop-shadow(0 2px 4px rgba(139, 92, 246, 0.3));
+}
+
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke-width: 3;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+}
+
+/* Dark mode for React Flow */
+.dark-mode .react-flow {
+  background: #0f172a;
+}
+
+.dark-mode .react-flow__node {
+  color: #fff;
+}
+
+.dark-mode .react-flow__controls {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .react-flow__controls button {
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  color: #e2e8f0;
+  transition: all 0.2s;
+}
+
+.dark-mode .react-flow__controls button:hover {
+  background: #334155;
+  color: #fff;
+}
+
+.dark-mode .react-flow__minimap {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode .react-flow__background {
+  stroke: #1e293b;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+}
+
+/* Preview content styles */
+.node-preview-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.preview-method {
+  font-weight: 600;
+  color: #2196F3;
+  font-size: 12px;
+}
+
+.preview-url {
+  color: #666;
+  font-size: 10px;
+  word-break: break-all;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-variable {
+  font-weight: 600;
+  color: #2196F3;
+  font-size: 12px;
+}
+
+.preview-prompt {
+  color: #666;
+  font-size: 10px;
+  word-break: break-all;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview-delay {
+  font-weight: 500;
+  color: #FF9800;
+  font-size: 11px;
+}

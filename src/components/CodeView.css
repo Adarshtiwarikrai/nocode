@@ -1,0 +1,120 @@
+.code-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.code-toolbar {
+  padding: 12px 16px;
+  background: #2a2a2a;
+  border-bottom: 1px solid #333;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.generate-btn,
+.copy-btn,
+.download-btn,
+.import-btn {
+  padding: 8px 16px;
+  background: #646cff;
+  border: none;
+  color: white;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.generate-btn:hover,
+.copy-btn:hover,
+.download-btn:hover,
+.import-btn:hover {
+  background: #535bf2;
+}
+
+.copy-btn {
+  background: #4CAF50;
+}
+
+.copy-btn:hover {
+  background: #45a049;
+}
+
+.download-btn {
+  background: #FF9800;
+}
+
+.download-btn:hover {
+  background: #f57c00;
+}
+
+.import-btn {
+  background: #9C27B0;
+  cursor: pointer;
+  display: inline-block;
+}
+
+.import-btn:hover {
+  background: #7b1fa2;
+}
+
+.code-info {
+  padding: 8px 16px;
+  background: #222;
+  border-bottom: 1px solid #333;
+  font-size: 12px;
+  color: #aaa;
+}
+
+.code-editor-container {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+}
+
+.code-editor {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  padding: 16px;
+  margin: 0;
+  overflow-x: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #c9d1d9;
+}
+
+.code-editor code {
+  color: #c9d1d9;
+  white-space: pre;
+}
+
+.code-usage {
+  padding: 16px;
+  background: #2a2a2a;
+  border-top: 1px solid #333;
+}
+
+.code-usage h3 {
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  color: #fff;
+}
+
+.usage-example {
+  background: #1a1a1a;
+  border: 1px solid #333;
+  border-radius: 6px;
+  padding: 12px;
+  margin: 0;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  color: #aaa;
+  overflow-x: auto;
+}
+
