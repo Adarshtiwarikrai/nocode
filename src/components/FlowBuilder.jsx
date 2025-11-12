@@ -132,6 +132,10 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
   const [showPropertiesPanel, setShowPropertiesPanel] = useState(false);
   const [showWidgetSettings, setShowWidgetSettings] = useState(false);
   const [widgetSettings, setWidgetSettings] = useState({
+    widgetWidth: 30,
+    widgetHeight: 100,
+    widgetPosition: 'bottom-right',
+    widgetSpacing: 5,
     backgroundColor: '#ffffff',
     headerBackgroundColor: '#2196F3',
     botMessageColor: '#2196F3',
@@ -140,6 +144,8 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     userMessageTextColor: '#333333',
     botIcon: '💬',
     botIconImage: null,
+    botIconWidth: 8,
+    botIconHeight: 8,
     buttonIcon: '💬',
     buttonImage: null,
     textSize: 14,
