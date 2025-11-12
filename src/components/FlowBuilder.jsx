@@ -132,6 +132,8 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
   const [showPropertiesPanel, setShowPropertiesPanel] = useState(false);
   const [showWidgetSettings, setShowWidgetSettings] = useState(false);
   const [widgetSettings, setWidgetSettings] = useState({
+    backgroundColor: '#ffffff',
+    headerBackgroundColor: '#2196F3',
     botMessageColor: '#2196F3',
     botMessageTextColor: '#ffffff',
     userMessageColor: '#e0e0e0',
