@@ -622,6 +622,8 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
   const settings = {
     buttonIcon: widgetSettings.buttonIcon || '💬',
     buttonImage: widgetSettings.buttonImage || null,
+    backgroundColor: widgetSettings.backgroundColor || '#ffffff',
+    headerBackgroundColor: widgetSettings.headerBackgroundColor || '#2196F3',
     botMessageColor: widgetSettings.botMessageColor || '#2196F3',
     botMessageTextColor: widgetSettings.botMessageTextColor || '#ffffff',
     userMessageColor: widgetSettings.userMessageColor || '#e0e0e0',
@@ -629,7 +631,6 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
     botIcon: widgetSettings.botIcon || '💬',
     botIconImage: widgetSettings.botIconImage || null,
     textSize: widgetSettings.textSize || 14,
-    backgroundColor: '#ffffff',
     widgetWidth: '30vw',
     widgetHeight: '100vh',
     minWidth: '300px',
@@ -664,7 +665,7 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
             background: ${settings.backgroundColor}; 
         }
         .header {
-            background: ${settings.botMessageColor};
+            background: ${settings.headerBackgroundColor};
             color: white;
             padding: 1rem;
             display: flex;

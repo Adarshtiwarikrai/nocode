@@ -29,6 +29,48 @@ export default function WidgetSettingsPanel({ isOpen, onClose, settings, onSave 
         
         <div className="widget-settings-content">
           <div className="settings-section">
+            <h3>Widget Background</h3>
+            <div className="setting-field">
+              <label>Widget Background Color:</label>
+              <div className="color-input-wrapper">
+                <input
+                  type="color"
+                  value={localSettings.backgroundColor || '#ffffff'}
+                  onChange={(e) => handleChange('backgroundColor', e.target.value)}
+                />
+                <input
+                  type="text"
+                  value={localSettings.backgroundColor || '#ffffff'}
+                  onChange={(e) => handleChange('backgroundColor', e.target.value)}
+                  placeholder="#ffffff"
+                />
+              </div>
+              <small>Background color of the chatbot widget</small>
+            </div>
+          </div>
+
+          <div className="settings-section">
+            <h3>Header</h3>
+            <div className="setting-field">
+              <label>Header Background Color:</label>
+              <div className="color-input-wrapper">
+                <input
+                  type="color"
+                  value={localSettings.headerBackgroundColor || '#2196F3'}
+                  onChange={(e) => handleChange('headerBackgroundColor', e.target.value)}
+                />
+                <input
+                  type="text"
+                  value={localSettings.headerBackgroundColor || '#2196F3'}
+                  onChange={(e) => handleChange('headerBackgroundColor', e.target.value)}
+                  placeholder="#2196F3"
+                />
+              </div>
+              <small>Background color of the header bar</small>
+            </div>
+          </div>
+
+          <div className="settings-section">
             <h3>Bot Message</h3>
             <div className="setting-field">
               <label>Bot Message Color:</label>
