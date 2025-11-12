@@ -622,16 +622,21 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
   const settings = {
     buttonIcon: widgetSettings.buttonIcon || '💬',
     buttonImage: widgetSettings.buttonImage || null,
+    backgroundColor: widgetSettings.backgroundColor || '#ffffff',
+    headerBackgroundColor: widgetSettings.headerBackgroundColor || '#2196F3',
     botMessageColor: widgetSettings.botMessageColor || '#2196F3',
     botMessageTextColor: widgetSettings.botMessageTextColor || '#ffffff',
     userMessageColor: widgetSettings.userMessageColor || '#e0e0e0',
     userMessageTextColor: widgetSettings.userMessageTextColor || '#333333',
     botIcon: widgetSettings.botIcon || '💬',
     botIconImage: widgetSettings.botIconImage || null,
+    botIconWidth: widgetSettings.botIconWidth || 8,
+    botIconHeight: widgetSettings.botIconHeight || 8,
     textSize: widgetSettings.textSize || 14,
-    backgroundColor: '#ffffff',
-    widgetWidth: '30vw',
-    widgetHeight: '100vh',
+    widgetWidth: widgetSettings.widgetWidth || 30,
+    widgetHeight: widgetSettings.widgetHeight || 100,
+    widgetPosition: widgetSettings.widgetPosition || 'bottom-right',
+    widgetSpacing: widgetSettings.widgetSpacing || 5,
     minWidth: '300px',
   };
   
@@ -664,12 +669,14 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
             background: ${settings.backgroundColor}; 
         }
         .header {
-            background: ${settings.botMessageColor};
+            background: ${settings.headerBackgroundColor};
             color: white;
             padding: 1rem;
+            padding-right: 3rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            position: relative;
         }
         .messages-container {
             flex: 1;
@@ -677,23 +684,48 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
             padding: 1rem;
             background: ${settings.backgroundColor};
         }
-        .message {
+        .message-wrapper {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
             margin-bottom: 1rem;
+            max-width: 80%;
+        }
+        .message-wrapper.bot {
+            margin-right: auto;
+        }
+        .message-wrapper.user {
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+        .bot-icon {
+            flex-shrink: 0;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f0f0f0;
+        }
+        .bot-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .message {
             padding: 0.75rem 1rem;
             border-radius: 12px;
-            max-width: 80%;
             word-wrap: break-word;
             font-size: ${settings.textSize}px;
+            flex: 1;
         }
         .message.bot {
             background: ${settings.botMessageColor};
             color: ${settings.botMessageTextColor};
-            margin-right: auto;
         }
         .message.user {
             background: ${settings.userMessageColor};
             color: ${settings.userMessageTextColor};
-            margin-left: auto;
         }
         .input-container {
             padding: 1rem;
@@ -841,6 +873,8 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
         const WIDGET_UI_SETTINGS = ${JSON.stringify({
     botIcon: settings.botIcon,
     botIconImage: settings.botIconImage,
+    botIconWidth: settings.botIconWidth,
+    botIconHeight: settings.botIconHeight,
     botMessageColor: settings.botMessageColor,
     botMessageTextColor: settings.botMessageTextColor,
     userMessageColor: settings.userMessageColor,
@@ -853,30 +887,41 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
             const emptyState = container.querySelector(".empty-state");
             if (emptyState) emptyState.remove();
             
-            const messageDiv = document.createElement("div");
-            messageDiv.className = "message " + type;
+            // Create message wrapper
+            const messageWrapper = document.createElement("div");
+            messageWrapper.className = "message-wrapper " + type;
             
-            // Add bot icon prefix for bot messages
+            // Add bot icon outside the message bubble for bot messages
             if (type === "bot") {
-                const iconContainer = document.createElement("span");
-                iconContainer.style.cssText = "display: inline-flex; align-items: center; margin-right: 0.25rem;";
+                const iconContainer = document.createElement("div");
+                iconContainer.className = "bot-icon";
+                
+                // Calculate icon size based on container width
+                const containerWidth = container.offsetWidth || 400;
+                const iconWidth = (containerWidth * WIDGET_UI_SETTINGS.botIconWidth) / 100;
+                const iconHeight = (containerWidth * WIDGET_UI_SETTINGS.botIconHeight) / 100;
+                
+                iconContainer.style.cssText = "width: " + iconWidth + "px; height: " + iconHeight + "px; font-size: " + (iconWidth * 0.6) + "px;";
                 
                 if (WIDGET_UI_SETTINGS.botIconImage) {
                     const iconImg = document.createElement("img");
                     iconImg.src = WIDGET_UI_SETTINGS.botIconImage;
-                    iconImg.style.cssText = "width: 16px; height: 16px; object-fit: contain; margin-right: 0.25rem;";
+                    iconImg.alt = "Bot";
                     iconContainer.appendChild(iconImg);
                 } else if (WIDGET_UI_SETTINGS.botIcon) {
-                    iconContainer.textContent = WIDGET_UI_SETTINGS.botIcon + " ";
+                    iconContainer.textContent = WIDGET_UI_SETTINGS.botIcon;
                 }
                 
-                messageDiv.appendChild(iconContainer);
+                messageWrapper.appendChild(iconContainer);
             }
             
-            const textNode = document.createTextNode(text);
-            messageDiv.appendChild(textNode);
+            // Create message bubble
+            const messageDiv = document.createElement("div");
+            messageDiv.className = "message " + type;
+            messageDiv.textContent = text;
+            messageWrapper.appendChild(messageDiv);
             
-            container.appendChild(messageDiv);
+            container.appendChild(messageWrapper);
             container.scrollTop = container.scrollHeight;
         }
         
@@ -994,7 +1039,27 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
     function createWidget() {
       const widget = document.createElement("div");
       widget.id = "flow-diagram-widget-container";
-      widget.style.cssText = "position: fixed; top: 0; right: 0; width: " + WIDGET_SETTINGS.widgetWidth + "; min-width: " + WIDGET_SETTINGS.minWidth + "; height: " + WIDGET_SETTINGS.widgetHeight + "; background: " + WIDGET_SETTINGS.backgroundColor + "; box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15); z-index: 9999; display: flex; flex-direction: column; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0;";
+      
+      // Determine position based on widgetPosition setting
+      const spacing = WIDGET_SETTINGS.widgetSpacing || 5;
+      let positionStyle = "";
+      switch(WIDGET_SETTINGS.widgetPosition) {
+        case "top-right":
+          positionStyle = "top: " + spacing + "px; right: " + spacing + "px; left: auto; bottom: auto;";
+          break;
+        case "top-left":
+          positionStyle = "top: " + spacing + "px; left: " + spacing + "px; right: auto; bottom: auto;";
+          break;
+        case "bottom-left":
+          positionStyle = "bottom: " + spacing + "px; left: " + spacing + "px; right: auto; top: auto;";
+          break;
+        case "bottom-right":
+        default:
+          positionStyle = "bottom: " + spacing + "px; right: " + spacing + "px; left: auto; top: auto;";
+          break;
+      }
+      
+      widget.style.cssText = "position: fixed; " + positionStyle + " width: " + WIDGET_SETTINGS.widgetWidth + "vw; min-width: " + WIDGET_SETTINGS.minWidth + "; height: " + WIDGET_SETTINGS.widgetHeight + "vh; background: " + WIDGET_SETTINGS.backgroundColor + "; box-shadow: -4px 0 20px rgba(0, 0, 0, 0.15); z-index: 9999; display: flex; flex-direction: column; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0;";
       
       const widgetHTML = ${escapedHTML};
       const blob = new Blob([widgetHTML], { type: "text/html" });
@@ -1027,7 +1092,27 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
       
       setToggleButtonIcon();
       toggleBtn.setAttribute("aria-label", "Open Chatbot");
-      toggleBtn.style.cssText = "position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; border-radius: 50%; background: " + WIDGET_SETTINGS.botMessageColor + "; color: white; border: none; cursor: pointer; font-size: 24px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); z-index: 10000; transition: transform 0.2s; display: flex; align-items: center; justify-content: center;";
+      
+      // Position toggle button based on widget position
+      const buttonSpacing = 20;
+      let buttonPosition = "";
+      switch(WIDGET_SETTINGS.widgetPosition) {
+        case "top-right":
+          buttonPosition = "top: " + buttonSpacing + "px; right: " + buttonSpacing + "px; bottom: auto; left: auto;";
+          break;
+        case "top-left":
+          buttonPosition = "top: " + buttonSpacing + "px; left: " + buttonSpacing + "px; bottom: auto; right: auto;";
+          break;
+        case "bottom-left":
+          buttonPosition = "bottom: " + buttonSpacing + "px; left: " + buttonSpacing + "px; top: auto; right: auto;";
+          break;
+        case "bottom-right":
+        default:
+          buttonPosition = "bottom: " + buttonSpacing + "px; right: " + buttonSpacing + "px; top: auto; left: auto;";
+          break;
+      }
+      
+      toggleBtn.style.cssText = "position: fixed; " + buttonPosition + " width: 60px; height: 60px; border-radius: 50%; background: " + WIDGET_SETTINGS.botMessageColor + "; color: white; border: none; cursor: pointer; font-size: 24px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); z-index: 10000; transition: transform 0.2s; display: flex; align-items: center; justify-content: center;";
       toggleBtn.onmouseover = () => toggleBtn.style.transform = "scale(1.1)";
       toggleBtn.onmouseout = () => toggleBtn.style.transform = "scale(1)";
       
@@ -1043,19 +1128,38 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
         toggleBtn.setAttribute("aria-label", isVisible ? "Close Chatbot" : "Open Chatbot");
         
         if (isVisible) {
-          const relativeWrapper = document.createElement("div");
-          relativeWrapper.style.cssText = "position: absolute; top: 10px; right: 10px; z-index: 10001;";
-          relativeWrapper.appendChild(toggleBtn);
-          widget.appendChild(relativeWrapper);
-          toggleBtn.style.cssText = "position: absolute !important; top: 0 !important; right: 0 !important; width: 40px; height: 40px; border-radius: 50%; background: rgba(244, 67, 54, 0.9); color: white; border: none; cursor: pointer; font-size: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); z-index: 10001; transition: transform 0.2s; display: flex; align-items: center; justify-content: center;";
+          // Position close button in the top-right corner of the widget header
+          // Always position it in the top-right corner of the widget, regardless of widget position
+          const closeButtonSpacing = 10;
+          toggleBtn.style.cssText = "position: absolute !important; top: " + closeButtonSpacing + "px !important; right: " + closeButtonSpacing + "px !important; width: 40px; height: 40px; border-radius: 50%; background: rgba(244, 67, 54, 0.9); color: white; border: none; cursor: pointer; font-size: 20px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); z-index: 10001; transition: transform 0.2s; display: flex; align-items: center; justify-content: center;";
+          widget.style.position = "relative";
+          widget.appendChild(toggleBtn);
         } else {
           document.body.appendChild(toggleBtn);
-          toggleBtn.style.cssText = "position: fixed !important; bottom: 20px !important; right: 20px !important; width: 60px; height: 60px; border-radius: 50%; background: " + WIDGET_SETTINGS.botMessageColor + "; color: white; border: none; cursor: pointer; font-size: 24px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); z-index: 10000; transition: transform 0.2s; display: flex; align-items: center; justify-content: center;";
+          toggleBtn.style.cssText = "position: fixed !important; " + buttonPosition + " width: 60px; height: 60px; border-radius: 50%; background: " + WIDGET_SETTINGS.botMessageColor + "; color: white; border: none; cursor: pointer; font-size: 24px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); z-index: 10000; transition: transform 0.2s; display: flex; align-items: center; justify-content: center;";
         }
       };
       
       const style = document.createElement("style");
-      style.textContent = "#flow-diagram-widget-container { position: fixed !important; top: 0 !important; right: 0 !important; left: auto !important; bottom: 0 !important; width: " + WIDGET_SETTINGS.widgetWidth + " !important; min-width: " + WIDGET_SETTINGS.minWidth + " !important; height: " + WIDGET_SETTINGS.widgetHeight + " !important; margin: 0 !important; padding: 0 !important; }";
+      // Generate position styles based on widgetPosition
+      const containerSpacing = WIDGET_SETTINGS.widgetSpacing || 5;
+      let containerPosition = "";
+      switch(WIDGET_SETTINGS.widgetPosition) {
+        case "top-right":
+          containerPosition = "top: " + containerSpacing + "px !important; right: " + containerSpacing + "px !important; left: auto !important; bottom: auto !important;";
+          break;
+        case "top-left":
+          containerPosition = "top: " + containerSpacing + "px !important; left: " + containerSpacing + "px !important; right: auto !important; bottom: auto !important;";
+          break;
+        case "bottom-left":
+          containerPosition = "bottom: " + containerSpacing + "px !important; left: " + containerSpacing + "px !important; right: auto !important; top: auto !important;";
+          break;
+        case "bottom-right":
+        default:
+          containerPosition = "bottom: " + containerSpacing + "px !important; right: " + containerSpacing + "px !important; left: auto !important; top: auto !important;";
+          break;
+      }
+      style.textContent = "#flow-diagram-widget-container { position: fixed !important; " + containerPosition + " width: " + WIDGET_SETTINGS.widgetWidth + "vw !important; min-width: " + WIDGET_SETTINGS.minWidth + " !important; height: " + WIDGET_SETTINGS.widgetHeight + "vh !important; margin: 0 !important; padding: 0 !important; }";
       document.head.appendChild(style);
       
       document.body.appendChild(widget);
