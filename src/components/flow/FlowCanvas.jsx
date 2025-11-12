@@ -6,7 +6,17 @@ export function useFlowControls() {
 
   return {
     fitView: useCallback(() => {
-      fitView({ padding: 0.2 });
+      fitView({ 
+        padding: {
+          top: 0.1,
+          right: 0.1,
+          bottom: 0.2,
+          left: 0.1
+        },
+        includeHiddenNodes: false,
+        minZoom: 0.01,
+        maxZoom: 2
+      });
     }, [fitView]),
     zoomIn: useCallback(() => {
       zoomIn();
@@ -86,7 +96,7 @@ const FlowCanvasInner = memo(function FlowCanvasInner({
       nodeTypes={nodeTypes}
       edgeTypes={edgeTypes}
       fitView
-      minZoom={0.5}
+      minZoom={0.01}
       maxZoom={2}
       defaultViewport={{ x: 0, y: 0, zoom: 1 }}
       deleteKeyCode={null}
