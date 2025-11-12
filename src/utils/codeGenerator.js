@@ -628,6 +628,8 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
     botMessageTextColor: widgetSettings.botMessageTextColor || '#ffffff',
     userMessageColor: widgetSettings.userMessageColor || '#e0e0e0',
     userMessageTextColor: widgetSettings.userMessageTextColor || '#333333',
+    quickReplyBgColor: widgetSettings.quickReplyBgColor || '#e0e0e0',
+    quickReplyBorderColor: widgetSettings.quickReplyBorderColor || '#ddd',
     botIcon: widgetSettings.botIcon || '💬',
     botIconImage: widgetSettings.botIconImage || null,
     botIconWidth: widgetSettings.botIconWidth || 8,
@@ -842,21 +844,14 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
                 quickReplyDiv.className = "quick-reply-container";
                 quickReplyDiv.style.cssText = "margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.5rem;";
                 
+                const quickReplyBg = WIDGET_UI_SETTINGS.quickReplyBgColor || "#e0e0e0";
+                const quickReplyBorder = WIDGET_UI_SETTINGS.quickReplyBorderColor || "#ddd";
+                
                 options.forEach((option) => {
                     const button = document.createElement("button");
                     button.className = "quick-reply-btn";
                     button.textContent = option;
-                    button.style.cssText = "padding: 0.5rem 1rem; background: #e0e0e0; color: #333; border: 2px solid #ddd; border-radius: 8px; cursor: pointer; font-size: 0.875rem; transition: all 0.2s;";
-                    button.onmouseover = () => {
-                        button.style.background = "#2196F3";
-                        button.style.color = "white";
-                        button.style.borderColor = "#2196F3";
-                    };
-                    button.onmouseout = () => {
-                        button.style.background = "#e0e0e0";
-                        button.style.color = "#333";
-                        button.style.borderColor = "#ddd";
-                    };
+                    button.style.cssText = "padding: 0.5rem 1rem; background: " + quickReplyBg + "; color: #333; border: 2px solid " + quickReplyBorder + "; border-radius: 8px; cursor: pointer; font-size: 0.875rem;";
                     button.onclick = () => {
                         addMessage(option, "user");
                         quickReplyDiv.remove();
@@ -879,6 +874,8 @@ export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
     botMessageTextColor: settings.botMessageTextColor,
     userMessageColor: settings.userMessageColor,
     userMessageTextColor: settings.userMessageTextColor,
+    quickReplyBgColor: settings.quickReplyBgColor,
+    quickReplyBorderColor: settings.quickReplyBorderColor,
     textSize: settings.textSize,
   })};
         

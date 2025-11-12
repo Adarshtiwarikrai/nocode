@@ -158,6 +158,40 @@ export default function WidgetSettingsPanel({ isOpen, onClose, settings, onSave 
               </div>
             </div>
             <div className="setting-field">
+              <label>Quick Reply Button Background:</label>
+              <div className="color-input-wrapper">
+                <input
+                  type="color"
+                  value={localSettings.quickReplyBgColor || '#e0e0e0'}
+                  onChange={(e) => handleChange('quickReplyBgColor', e.target.value)}
+                />
+                <input
+                  type="text"
+                  value={localSettings.quickReplyBgColor || '#e0e0e0'}
+                  onChange={(e) => handleChange('quickReplyBgColor', e.target.value)}
+                  placeholder="#e0e0e0"
+                />
+              </div>
+              <small>Background color of quick reply option buttons</small>
+            </div>
+            <div className="setting-field">
+              <label>Quick Reply Button Border:</label>
+              <div className="color-input-wrapper">
+                <input
+                  type="color"
+                  value={localSettings.quickReplyBorderColor || '#ddd'}
+                  onChange={(e) => handleChange('quickReplyBorderColor', e.target.value)}
+                />
+                <input
+                  type="text"
+                  value={localSettings.quickReplyBorderColor || '#ddd'}
+                  onChange={(e) => handleChange('quickReplyBorderColor', e.target.value)}
+                  placeholder="#ddd"
+                />
+              </div>
+              <small>Border color of quick reply option buttons</small>
+            </div>
+            <div className="setting-field">
               <label>Bot Message Text Color:</label>
               <div className="color-input-wrapper">
                 <input

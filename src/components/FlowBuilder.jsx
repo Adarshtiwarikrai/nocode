@@ -142,6 +142,8 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     botMessageTextColor: '#ffffff',
     userMessageColor: '#e0e0e0',
     userMessageTextColor: '#333333',
+    quickReplyBgColor: '#e0e0e0',
+    quickReplyBorderColor: '#ddd',
     botIcon: '💬',
     botIconImage: null,
     botIconWidth: 8,
