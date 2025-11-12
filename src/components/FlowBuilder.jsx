@@ -15,6 +15,7 @@ import { nodeTypes } from './flow/nodes';
 import { edgeTypes } from './flow/edges';
 import FlowToolbar from './flow/toolbar/FlowToolbar';
 import NodePropertiesPanel from './flow/panels/NodePropertiesPanel';
+import WidgetSettingsPanel from './flow/panels/WidgetSettingsPanel';
 import NodeSidebar from './flow/sidebar/NodeSidebar';
 import TextModal from './flow/modals/TextModal';
 import ApiModal from './flow/modals/ApiModal';
@@ -129,6 +130,18 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
   const [selectedEdge, setSelectedEdge] = useState(null);
   const [darkMode, setDarkMode] = useState(false);
   const [showPropertiesPanel, setShowPropertiesPanel] = useState(false);
+  const [showWidgetSettings, setShowWidgetSettings] = useState(false);
+  const [widgetSettings, setWidgetSettings] = useState({
+    botMessageColor: '#2196F3',
+    botMessageTextColor: '#ffffff',
+    userMessageColor: '#e0e0e0',
+    userMessageTextColor: '#333333',
+    botIcon: '💬',
+    botIconImage: null,
+    buttonIcon: '💬',
+    buttonImage: null,
+    textSize: 14,
+  });
 
   // Modal states
   const [showTextModal, setShowTextModal] = useState(false);
@@ -137,9 +150,9 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
   const [apiConfig, setApiConfig] = useState({ method: 'GET', url: '', parameters: [] });
   const [showConditionModal, setShowConditionModal] = useState(false);
   const [conditionConfig, setConditionConfig] = useState({
-    ifCondition: '',
-    ifNode: null,
-    elseIfConditions: [],
+      ifCondition: '', 
+      ifNode: null, 
+      elseIfConditions: [],
     elseNode: null,
   });
   const [showInputModal, setShowInputModal] = useState(false);
@@ -172,7 +185,7 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
       console.warn('Sync blocked - already syncing');
       return;
     }
-
+    
     // Clear any pending sync
     if (syncTimeoutRef.current) {
       clearTimeout(syncTimeoutRef.current);
@@ -443,7 +456,7 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
 
   // Save API node from modal
   const handleSaveApiNode = useCallback(() => {
-    const newNode = {
+        const newNode = {
       id: `node-api-${Date.now()}`,
       type: 'api',
       position: {
@@ -654,9 +667,9 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
       nodes: nodes.map(convertFromReactFlowNode),
       connections: edges.map(convertFromReactFlowEdge),
     };
-              const widgetScript = generateWidgetScript(diagram.nodes, diagram.connections);
+              const widgetScript = generateWidgetScript(diagram.nodes, diagram.connections, widgetSettings);
               downloadAsScript(widgetScript, 'flow-diagram.js');
-  }, [nodes, edges]);
+  }, [nodes, edges, widgetSettings]);
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -696,6 +709,7 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
         }}
         zoom={zoom}
         onShowTutorial={() => setShowTutorial(true)}
+        onShowWidgetSettings={() => setShowWidgetSettings(true)}
       />
 
       <div className="flow-builder-content">
@@ -815,8 +829,8 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
             }}
           />
         </ReactFlowProvider>
-        </div>
-      </div>
+                          </div>
+                    </div>
 
       {showPropertiesPanel && selectedNode && (
         <NodePropertiesPanel
@@ -869,6 +883,13 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
       <Tutorial
         isOpen={showTutorial}
         onClose={() => setShowTutorial(false)}
+      />
+
+      <WidgetSettingsPanel
+        isOpen={showWidgetSettings}
+        onClose={() => setShowWidgetSettings(false)}
+        settings={widgetSettings}
+        onSave={(newSettings) => setWidgetSettings(newSettings)}
       />
     </div>
   );

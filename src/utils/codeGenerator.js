@@ -618,12 +618,17 @@ export function generateJavaScriptCode(nodes, connections) {
   return code;
 }
 
-export function generateWidgetScript(nodes, connections) {
+export function generateWidgetScript(nodes, connections, widgetSettings = {}) {
   const settings = {
-    buttonIcon: '💬',
-    buttonImage: '',
-    botMessageColor: '#2196F3',
-    userMessageColor: '#e0e0e0',
+    buttonIcon: widgetSettings.buttonIcon || '💬',
+    buttonImage: widgetSettings.buttonImage || null,
+    botMessageColor: widgetSettings.botMessageColor || '#2196F3',
+    botMessageTextColor: widgetSettings.botMessageTextColor || '#ffffff',
+    userMessageColor: widgetSettings.userMessageColor || '#e0e0e0',
+    userMessageTextColor: widgetSettings.userMessageTextColor || '#333333',
+    botIcon: widgetSettings.botIcon || '💬',
+    botIconImage: widgetSettings.botIconImage || null,
+    textSize: widgetSettings.textSize || 14,
     backgroundColor: '#ffffff',
     widgetWidth: '30vw',
     widgetHeight: '100vh',
@@ -678,15 +683,16 @@ export function generateWidgetScript(nodes, connections) {
             border-radius: 12px;
             max-width: 80%;
             word-wrap: break-word;
+            font-size: ${settings.textSize}px;
         }
         .message.bot {
             background: ${settings.botMessageColor};
-            color: white;
+            color: ${settings.botMessageTextColor};
             margin-right: auto;
         }
         .message.user {
             background: ${settings.userMessageColor};
-            color: #333;
+            color: ${settings.userMessageTextColor};
             margin-left: auto;
         }
         .input-container {
@@ -741,7 +747,7 @@ export function generateWidgetScript(nodes, connections) {
 <body>
     <div class="container">
         <div class="header">
-            <h1 style="font-size: 1.25rem; font-weight: 600;">💬 Chatbot</h1>
+            <h1 id="header-title" style="font-size: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem;"></h1>
         </div>
         
         <div class="messages-container" id="messagesContainer">
@@ -832,6 +838,16 @@ export function generateWidgetScript(nodes, connections) {
             });
         };
         
+        const WIDGET_UI_SETTINGS = ${JSON.stringify({
+    botIcon: settings.botIcon,
+    botIconImage: settings.botIconImage,
+    botMessageColor: settings.botMessageColor,
+    botMessageTextColor: settings.botMessageTextColor,
+    userMessageColor: settings.userMessageColor,
+    userMessageTextColor: settings.userMessageTextColor,
+    textSize: settings.textSize,
+  })};
+        
         function addMessage(text, type) {
             const container = document.getElementById("messagesContainer");
             const emptyState = container.querySelector(".empty-state");
@@ -839,7 +855,26 @@ export function generateWidgetScript(nodes, connections) {
             
             const messageDiv = document.createElement("div");
             messageDiv.className = "message " + type;
-            messageDiv.textContent = text;
+            
+            // Add bot icon prefix for bot messages
+            if (type === "bot") {
+                const iconContainer = document.createElement("span");
+                iconContainer.style.cssText = "display: inline-flex; align-items: center; margin-right: 0.25rem;";
+                
+                if (WIDGET_UI_SETTINGS.botIconImage) {
+                    const iconImg = document.createElement("img");
+                    iconImg.src = WIDGET_UI_SETTINGS.botIconImage;
+                    iconImg.style.cssText = "width: 16px; height: 16px; object-fit: contain; margin-right: 0.25rem;";
+                    iconContainer.appendChild(iconImg);
+                } else if (WIDGET_UI_SETTINGS.botIcon) {
+                    iconContainer.textContent = WIDGET_UI_SETTINGS.botIcon + " ";
+                }
+                
+                messageDiv.appendChild(iconContainer);
+            }
+            
+            const textNode = document.createTextNode(text);
+            messageDiv.appendChild(textNode);
             
             container.appendChild(messageDiv);
             container.scrollTop = container.scrollHeight;
@@ -861,7 +896,22 @@ export function generateWidgetScript(nodes, connections) {
             }, 100);
         }
         
+        // Set header icon on load
         document.addEventListener("DOMContentLoaded", function() {
+            const headerTitle = document.getElementById("header-title");
+            if (headerTitle) {
+                if (WIDGET_UI_SETTINGS.botIconImage) {
+                    const iconImg = document.createElement("img");
+                    iconImg.src = WIDGET_UI_SETTINGS.botIconImage;
+                    iconImg.style.cssText = "width: 24px; height: 24px; object-fit: contain;";
+                    iconImg.alt = "Bot";
+                    headerTitle.appendChild(iconImg);
+                    headerTitle.appendChild(document.createTextNode(" Chatbot"));
+                } else {
+                    headerTitle.textContent = (WIDGET_UI_SETTINGS.botIcon || "💬") + " Chatbot";
+                }
+            }
+            
             const messageInput = document.getElementById("messageInput");
             const sendBtn = document.getElementById("sendBtn");
             
@@ -877,7 +927,21 @@ export function generateWidgetScript(nodes, connections) {
             startFlow();
         });
         
+        // Set header icon if document already loaded
         if (document.readyState === "complete") {
+            const headerTitle = document.getElementById("header-title");
+            if (headerTitle) {
+                if (WIDGET_UI_SETTINGS.botIconImage) {
+                    const iconImg = document.createElement("img");
+                    iconImg.src = WIDGET_UI_SETTINGS.botIconImage;
+                    iconImg.style.cssText = "width: 24px; height: 24px; object-fit: contain;";
+                    iconImg.alt = "Bot";
+                    headerTitle.appendChild(iconImg);
+                    headerTitle.appendChild(document.createTextNode(" Chatbot"));
+                } else {
+                    headerTitle.textContent = (WIDGET_UI_SETTINGS.botIcon || "💬") + " Chatbot";
+                }
+            }
             startFlow();
         }
         
@@ -948,14 +1012,20 @@ export function generateWidgetScript(nodes, connections) {
       
       const toggleBtn = document.createElement("button");
       toggleBtn.setAttribute("data-flow-toggle", "true");
-      if (WIDGET_SETTINGS.buttonImage) {
-        const img = document.createElement("img");
-        img.src = WIDGET_SETTINGS.buttonImage;
-        img.style.cssText = "width: 100%; height: 100%; object-fit: contain;";
-        toggleBtn.appendChild(img);
-      } else {
-        toggleBtn.innerHTML = WIDGET_SETTINGS.buttonIcon || "💬";
+      
+      function setToggleButtonIcon() {
+        toggleBtn.innerHTML = "";
+        if (WIDGET_SETTINGS.buttonImage) {
+          const img = document.createElement("img");
+          img.src = WIDGET_SETTINGS.buttonImage;
+          img.style.cssText = "width: 100%; height: 100%; object-fit: contain;";
+          toggleBtn.appendChild(img);
+        } else {
+          toggleBtn.innerHTML = WIDGET_SETTINGS.buttonIcon || "💬";
+        }
       }
+      
+      setToggleButtonIcon();
       toggleBtn.setAttribute("aria-label", "Open Chatbot");
       toggleBtn.style.cssText = "position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; border-radius: 50%; background: " + WIDGET_SETTINGS.botMessageColor + "; color: white; border: none; cursor: pointer; font-size: 24px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); z-index: 10000; transition: transform 0.2s; display: flex; align-items: center; justify-content: center;";
       toggleBtn.onmouseover = () => toggleBtn.style.transform = "scale(1.1)";
@@ -965,18 +1035,10 @@ export function generateWidgetScript(nodes, connections) {
       toggleBtn.onclick = () => {
         isVisible = !isVisible;
         widget.style.display = isVisible ? "flex" : "none";
-        if (WIDGET_SETTINGS.buttonImage) {
-          if (isVisible) {
-            toggleBtn.innerHTML = "✕";
-          } else {
-            const img = document.createElement("img");
-            img.src = WIDGET_SETTINGS.buttonImage;
-            img.style.cssText = "width: 100%; height: 100%; object-fit: contain;";
-            toggleBtn.innerHTML = "";
-            toggleBtn.appendChild(img);
-          }
+        if (isVisible) {
+          toggleBtn.innerHTML = "✕";
         } else {
-          toggleBtn.innerHTML = isVisible ? "✕" : (WIDGET_SETTINGS.buttonIcon || "💬");
+          setToggleButtonIcon();
         }
         toggleBtn.setAttribute("aria-label", isVisible ? "Close Chatbot" : "Open Chatbot");
         
@@ -1027,7 +1089,15 @@ export function generateWidgetScript(nodes, connections) {
         const toggleBtn = document.querySelector("[data-flow-toggle]");
         if (widget && toggleBtn) {
           widget.style.display = "none";
-          toggleBtn.innerHTML = "💬";
+          if (WIDGET_SETTINGS.buttonImage) {
+            toggleBtn.innerHTML = "";
+            const img = document.createElement("img");
+            img.src = WIDGET_SETTINGS.buttonImage;
+            img.style.cssText = "width: 100%; height: 100%; object-fit: contain;";
+            toggleBtn.appendChild(img);
+          } else {
+            toggleBtn.innerHTML = WIDGET_SETTINGS.buttonIcon || "💬";
+          }
           toggleBtn.setAttribute("aria-label", "Open Chatbot");
         }
       },

@@ -15,6 +15,7 @@ export default function FlowToolbar({
   onZoomOut,
   zoom,
   onShowTutorial,
+  onShowWidgetSettings,
 }) {
   const [showAddNodeMenu, setShowAddNodeMenu] = useState(false);
 
@@ -123,6 +124,13 @@ export default function FlowToolbar({
           title="Generate and download JavaScript script"
         >
           📜 Export Script
+        </button>
+        <button
+          onClick={onShowWidgetSettings}
+          className="toolbar-btn widget-settings-btn"
+          title="Customize widget UI settings"
+        >
+          🎨 Widget Settings
         </button>
       </div>
     </div>
