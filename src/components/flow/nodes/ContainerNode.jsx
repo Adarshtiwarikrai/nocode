@@ -5,7 +5,7 @@ import './ContainerNode.css';
 const ContainerNode = memo(({ data, selected, width, height, id }) => {
   const { label, icon, color = '#2196F3', children = [], message, options = [] } = data;
   const isQuickReply = message !== undefined;
-  const { updateNode } = useReactFlow();
+  const { updateNode, getZoom } = useReactFlow();
   
   // Refs for measuring actual content
   const containerRef = useRef(null);
@@ -14,22 +14,41 @@ const ContainerNode = memo(({ data, selected, width, height, id }) => {
   const [handlePositions, setHandlePositions] = useState([]);
   const isMeasuringRef = useRef(false);
   const lastMeasuredHeightRef = useRef(null);
+  const lastZoomRef = useRef(null);
+  const lastManualHeightRef = useRef(null);
   
   // For quick reply, use options array if available, otherwise use children
   // Make sure we always use the options array for quick reply nodes
   const quickReplyOptions = isQuickReply ? (options || []) : [];
   
   // Measure handle positions only (doesn't affect height - no vibration)
+  // Zoom-aware: converts screen pixels to flow coordinates
   const measureHandlePositions = useCallback(() => {
     if (!isQuickReply || !optionsContainerRef.current || !containerRef.current || quickReplyOptions.length === 0) {
       return;
     }
     
+    // Use double RAF to ensure DOM is fully rendered and layout is complete
     requestAnimationFrame(() => {
-      if (!containerRef.current || !optionsContainerRef.current) return;
-      
-      const containerRect = containerRef.current.getBoundingClientRect();
-      const containerHeight = containerRect.height;
+      requestAnimationFrame(() => {
+        if (!containerRef.current || !optionsContainerRef.current) return;
+        
+        // Get current zoom level for accurate measurements
+        const currentZoom = getZoom();
+        lastZoomRef.current = currentZoom;
+        
+        // Always get container rect for measuring option positions relative to container
+        const containerRect = containerRef.current.getBoundingClientRect();
+        
+        // Use node's height prop if available (already in flow coordinates, more accurate)
+        // Fallback to measured height if height prop is not available
+        let containerHeight = height || 0;
+        
+        if (!containerHeight || containerHeight < 100) {
+          // Fallback: measure from DOM and convert to flow coordinates
+          // getBoundingClientRect() returns screen pixels, so we need to convert to flow coordinates
+          containerHeight = containerRect.height / currentZoom;
+        }
       
       // Measure each option's position for handle alignment
       const positions = [];
@@ -51,22 +70,41 @@ const ContainerNode = memo(({ data, selected, width, height, id }) => {
           const optionRect = optionEl.getBoundingClientRect();
           const containerTop = containerRect.top;
           
-          // Calculate position relative to container top
-          const optionCenterY = optionRect.top + (optionRect.height / 2) - containerTop;
-          const positionPercent = (optionCenterY / containerHeight) * 100;
+          // Measure option position relative to container top (in screen pixels)
+          // This gives us the position from the top of the entire node (including header)
+          const optionTopScreen = optionRect.top - containerTop;
+          const optionHeightScreen = optionRect.height;
           
-          positions.push(Math.max(5, Math.min(95, positionPercent))); // Clamp between 5% and 95%
+          // Convert screen coordinates to flow coordinates
+          // This accounts for zoom level
+          const optionTopFlow = optionTopScreen / currentZoom;
+          const optionHeightFlow = optionHeightScreen / currentZoom;
+          
+          // Calculate the center Y position of the option in flow coordinates
+          const optionCenterYFlow = optionTopFlow + (optionHeightFlow / 2);
+          
+          // Calculate position as percentage of container height (in flow coordinates)
+          // React Flow positions handles as a percentage of the node's total height
+          // So we need to calculate: (optionCenterY / totalNodeHeight) * 100
+          const positionPercent = (optionCenterYFlow / containerHeight) * 100;
+          
+          // Clamp between 8% and 92% to ensure handles stay within node bounds
+          // Using slightly tighter bounds to account for header and padding
+          const clampedPercent = Math.max(8, Math.min(92, positionPercent));
+          positions.push(clampedPercent);
         }
       });
       
-      // Only update if we have positions for all options
-      if (positions.length === quickReplyOptions.length) {
-        setHandlePositions(positions);
-      }
+        // Only update if we have positions for all options
+        if (positions.length === quickReplyOptions.length) {
+          setHandlePositions(positions);
+        }
+      });
     });
-  }, [isQuickReply, quickReplyOptions.length]);
+  }, [isQuickReply, quickReplyOptions.length, getZoom, height]);
   
   // One-time safety check: only update height if options are actually going outside
+  // Zoom-aware: converts screen pixels to flow coordinates
   const safetyCheckHeight = useCallback(() => {
     if (!isQuickReply || !optionsContainerRef.current || !containerRef.current || quickReplyOptions.length === 0) {
       return;
@@ -85,14 +123,31 @@ const ContainerNode = memo(({ data, selected, width, height, id }) => {
         return;
       }
       
-      // Measure actual content height
-      const optionsContainerHeight = optionsContainerRef.current.scrollHeight;
+      // Get current zoom level for accurate measurements
+      const currentZoom = getZoom();
+      
+      // Measure actual content height in flow coordinates
+      // scrollHeight is already in flow coordinates (not affected by zoom)
+      // But getBoundingClientRect() returns screen pixels, so we need to convert
+      const optionsContainerHeightScreen = optionsContainerRef.current.scrollHeight;
+      // scrollHeight is in CSS pixels (flow coordinates), not screen pixels
+      // So we don't need to divide by zoom for scrollHeight
+      const optionsContainerHeight = optionsContainerHeightScreen;
+      
       const messageArea = containerRef.current.querySelector('.container-message-area');
-      const messageHeight = messageArea ? messageArea.getBoundingClientRect().height : 70;
+      const messageHeightScreen = messageArea ? messageArea.getBoundingClientRect().height : 70;
+      // getBoundingClientRect() returns screen pixels, convert to flow coordinates
+      const messageHeight = messageHeightScreen / currentZoom;
+      
       const addOptionsBtn = containerRef.current.querySelector('.container-add-options');
-      const addOptionsHeight = addOptionsBtn ? addOptionsBtn.getBoundingClientRect().height : 40;
+      const addOptionsHeightScreen = addOptionsBtn ? addOptionsBtn.getBoundingClientRect().height : 40;
+      // Convert screen pixels to flow coordinates
+      const addOptionsHeight = addOptionsHeightScreen / currentZoom;
+      
       const header = containerRef.current.querySelector('.container-header');
-      const headerHeight = header ? header.getBoundingClientRect().height : 40;
+      const headerHeightScreen = header ? header.getBoundingClientRect().height : 40;
+      // Convert screen pixels to flow coordinates
+      const headerHeight = headerHeightScreen / currentZoom;
       
       const contentPadding = 24;
       const safetyBuffer = 40;
@@ -109,7 +164,7 @@ const ContainerNode = memo(({ data, selected, width, height, id }) => {
       
       isMeasuringRef.current = false;
     }, 300); // Single check after render
-  }, [isQuickReply, quickReplyOptions.length, height, id, updateNode]);
+  }, [isQuickReply, quickReplyOptions.length, height, id, updateNode, getZoom]);
   
   // Reset refs when options change
   useEffect(() => {
@@ -131,12 +186,67 @@ const ContainerNode = memo(({ data, selected, width, height, id }) => {
     }
     
     // Measure handle positions after render (for alignment only)
-    const timeout = setTimeout(() => {
+    // measureHandlePositions already uses double RAF, so just call it directly
+    setTimeout(() => {
       measureHandlePositions();
     }, 100);
-    
-    return () => clearTimeout(timeout);
   }, [isQuickReply, quickReplyOptions.length, measureHandlePositions]);
+  
+  // Re-measure handle positions when zoom changes (throttled polling)
+  useEffect(() => {
+    if (!isQuickReply || quickReplyOptions.length === 0) {
+      return;
+    }
+    
+    let intervalId;
+    let lastCheckZoom = getZoom();
+    lastZoomRef.current = lastCheckZoom;
+    
+    // Check zoom every 150ms (throttled to avoid performance issues)
+    intervalId = setInterval(() => {
+      const currentZoom = getZoom();
+      
+      // Only re-measure if zoom actually changed significantly (>1% change)
+      if (lastZoomRef.current !== null && Math.abs(currentZoom - lastZoomRef.current) > 0.01) {
+        lastZoomRef.current = currentZoom;
+        // measureHandlePositions already uses double RAF, so just call it with a delay
+        setTimeout(() => {
+          measureHandlePositions();
+        }, 100);
+      }
+    }, 150);
+    
+    return () => {
+      if (intervalId) {
+        clearInterval(intervalId);
+      }
+    };
+  }, [isQuickReply, quickReplyOptions.length, measureHandlePositions, getZoom]);
+  
+  // Re-measure handle positions when node is manually resized
+  useEffect(() => {
+    if (!isQuickReply || quickReplyOptions.length === 0 || !height) {
+      return;
+    }
+    
+    // Detect if height changed due to manual resize (not our update)
+    const heightChanged = lastManualHeightRef.current !== null && 
+                         Math.abs(height - lastManualHeightRef.current) > 5 &&
+                         lastMeasuredHeightRef.current !== null &&
+                         Math.abs(height - lastMeasuredHeightRef.current) > 10;
+    
+    if (heightChanged) {
+      // Node was manually resized - re-measure handle positions
+      // measureHandlePositions already uses double RAF, so just call it with a delay
+      setTimeout(() => {
+        measureHandlePositions();
+      }, 100);
+      
+      lastManualHeightRef.current = height;
+    } else {
+      lastManualHeightRef.current = height;
+    }
+  }, [height, isQuickReply, quickReplyOptions.length, measureHandlePositions]);
   
   // One-time safety check: only if options are going outside (>30px difference)
   useEffect(() => {
