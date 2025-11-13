@@ -3,11 +3,11 @@ import { Handle, Position, NodeResizer } from '@xyflow/react';
 import './BaseNode.css';
 
 const BaseNode = memo(({ data, selected, type, width, height }) => {
-  const { label, icon, color = '#2196F3' } = data;
+  const { label, icon, color = '#2196F3', isEdgeSource } = data;
 
   return (
     <div 
-      className={`base-node ${selected ? 'selected' : ''}`} 
+      className={`base-node ${selected ? 'selected' : ''} ${isEdgeSource ? 'edge-source' : ''}`} 
       style={{ 
         borderTopColor: color,
         width: width || 'auto',

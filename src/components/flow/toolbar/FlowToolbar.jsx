@@ -20,7 +20,7 @@ export default function FlowToolbar({
   const [showAddNodeMenu, setShowAddNodeMenu] = useState(false);
 
   return (
-    <div className="flow-toolbar">
+    <div className={`flow-toolbar ${darkMode ? 'dark-mode' : 'light-mode'}`}>
       <div className="toolbar-section">
         <div className="add-node-menu-container">
           <button
@@ -72,13 +72,6 @@ export default function FlowToolbar({
           {darkMode ? '☀️' : '🌙'}
         </button>
         <button
-          onClick={onFitView}
-          className="toolbar-btn"
-          title="Fit to view (Press F)"
-        >
-          🔍 Fit View
-        </button>
-        <button
           onClick={onZoomIn}
           className="toolbar-btn"
           title="Zoom in (Ctrl++)"
@@ -101,36 +94,6 @@ export default function FlowToolbar({
           title="Show tutorial"
         >
           ❓ Tutorial
-        </button>
-        <button
-          onClick={onExportJSON}
-          className="toolbar-btn export-btn"
-          title="Export diagram as JSON"
-        >
-          💾 Export JSON
-        </button>
-        <label className="toolbar-btn import-btn" title="Import diagram from JSON">
-          📂 Import JSON
-          <input
-            type="file"
-            accept=".json"
-            onChange={onImportJSON}
-            style={{ display: 'none' }}
-          />
-        </label>
-        <button
-          onClick={onExportScript}
-          className="toolbar-btn export-script-btn"
-          title="Generate and download JavaScript script"
-        >
-          📜 Export Script
-        </button>
-        <button
-          onClick={onShowWidgetSettings}
-          className="toolbar-btn widget-settings-btn"
-          title="Customize widget UI settings"
-        >
-          🎨 Widget Settings
         </button>
       </div>
     </div>

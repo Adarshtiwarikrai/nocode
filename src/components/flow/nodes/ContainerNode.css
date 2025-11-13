@@ -26,6 +26,21 @@
   z-index: 10;
 }
 
+.container-node.edge-source {
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.5), 0 0 20px rgba(16, 185, 129, 0.3);
+  animation: edgeSourcePulse 2s infinite;
+  z-index: 15;
+}
+
+@keyframes edgeSourcePulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.5), 0 0 20px rgba(16, 185, 129, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.7), 0 0 30px rgba(16, 185, 129, 0.5);
+  }
+}
+
 .container-header {
   display: flex;
   align-items: center;

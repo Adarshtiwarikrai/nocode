@@ -243,6 +243,8 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
   const [showTutorial, setShowTutorial] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [flowControls, setFlowControls] = useState(null);
+  const [isEdgeMode, setIsEdgeMode] = useState(false);
+  const [edgeSourceNode, setEdgeSourceNode] = useState(null);
   const isSyncingRef = useRef(false);
   const syncTimeoutRef = useRef(null);
 
@@ -324,6 +326,20 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     });
   }, [nodes, setNodes]);
 
+  // Update nodes to highlight edge source
+  const nodesWithEdgeSource = useMemo(() => {
+    if (!isEdgeMode || !edgeSourceNode) {
+      return nodes;
+    }
+    return nodes.map(node => ({
+      ...node,
+      data: {
+        ...node.data,
+        isEdgeSource: node.id === edgeSourceNode.id,
+      },
+    }));
+  }, [nodes, isEdgeMode, edgeSourceNode]);
+
   // Sync function - ONLY syncs on explicit user actions, NEVER automatically
   // This is the ONLY place that updates parent state - all other updates are local to React Flow
   const syncToParent = useCallback((nodesToSync, edgesToSync) => {
@@ -367,10 +383,67 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
 
   // Handle node selection
   const onNodeClick = useCallback((event, node) => {
-    setSelectedNode(node);
-    setSelectedEdge(null);
-    setShowPropertiesPanel(true);
-  }, []);
+    if (isEdgeMode) {
+      // Edge creation mode: first click selects source, second click creates edge
+      if (!edgeSourceNode) {
+        // First click - select source node
+        setEdgeSourceNode(node);
+        setSelectedNode(node);
+      } else if (edgeSourceNode.id !== node.id) {
+        // Second click on different node - create edge
+        const newEdge = {
+          source: edgeSourceNode.id,
+          target: node.id,
+          sourceHandle: null,
+          targetHandle: null,
+          type: edgeType,
+          data: {
+            branch: null,
+            isLoop: false,
+            color: edgeColor,
+            width: edgeWidth,
+          },
+        };
+
+        // Generate unique edge ID
+        const edgeId = `edge-${newEdge.source}-${newEdge.sourceHandle || 'default'}-${newEdge.target}-${newEdge.targetHandle || 'default'}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        newEdge.id = edgeId;
+
+        setEdges((eds) => {
+          // Check for duplicates
+          const isDuplicate = eds.some((edge) => 
+            edge.source === newEdge.source &&
+            edge.target === newEdge.target &&
+            edge.sourceHandle === newEdge.sourceHandle &&
+            edge.targetHandle === newEdge.targetHandle
+          );
+
+          if (isDuplicate) {
+            return eds;
+          }
+
+          const newEdges = [...eds, newEdge];
+          setTimeout(() => {
+            syncToParent(null, newEdges);
+          }, 600);
+          return newEdges;
+        });
+
+        // Reset edge mode
+        setEdgeSourceNode(null);
+        setIsEdgeMode(false);
+        setSelectedNode(node);
+      } else {
+        // Clicked same node - reset
+        setEdgeSourceNode(null);
+      }
+    } else {
+      // Normal mode - just select node
+      setSelectedNode(node);
+      setSelectedEdge(null);
+      setShowPropertiesPanel(true);
+    }
+  }, [isEdgeMode, edgeSourceNode, edgeType, edgeColor, edgeWidth, setEdges, syncToParent]);
 
   // Handle edge selection
   const onEdgeClick = useCallback((event, edge) => {
@@ -380,10 +453,31 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
 
   // Handle pane click (deselect)
   const onPaneClick = useCallback(() => {
-    setSelectedNode(null);
-    setSelectedEdge(null);
-    setShowPropertiesPanel(false);
-  }, []);
+    if (isEdgeMode) {
+      // In edge mode, clicking pane resets source selection
+      setEdgeSourceNode(null);
+    } else {
+      setSelectedNode(null);
+      setSelectedEdge(null);
+      setShowPropertiesPanel(false);
+    }
+  }, [isEdgeMode]);
+  
+  // Toggle edge creation mode
+  const handleToggleEdgeMode = useCallback(() => {
+    if (isEdgeMode) {
+      // Exit edge mode
+      setIsEdgeMode(false);
+      setEdgeSourceNode(null);
+    } else {
+      // Enter edge mode
+      setIsEdgeMode(true);
+      setEdgeSourceNode(null);
+      setSelectedNode(null);
+      setSelectedEdge(null);
+      setShowPropertiesPanel(false);
+    }
+  }, [isEdgeMode]);
 
   // Handle connection creation - allows multiple connections from one handle
   // Each handle can connect to multiple targets, and each handle is independent
@@ -871,12 +965,18 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
           onEdgeColorChange={setEdgeColor}
           edgeWidth={edgeWidth}
           onEdgeWidthChange={setEdgeWidth}
+          onAddEdge={handleToggleEdgeMode}
+          isEdgeMode={isEdgeMode}
+          onExportJSON={handleExportJSON}
+          onImportJSON={handleImportJSON}
+          onExportScript={handleExportScript}
+          onShowWidgetSettings={() => setShowWidgetSettings(true)}
         />
 
         <div className={`flow-canvas ${darkMode ? 'dark-mode' : ''}`}>
         <ReactFlowProvider>
           <FlowCanvasInner
-            nodes={nodes}
+            nodes={nodesWithEdgeSource}
             edges={edges}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}

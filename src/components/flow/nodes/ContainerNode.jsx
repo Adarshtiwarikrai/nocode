@@ -3,7 +3,7 @@ import { Handle, Position, NodeResizer, useReactFlow } from '@xyflow/react';
 import './ContainerNode.css';
 
 const ContainerNode = memo(({ data, selected, width, height, id }) => {
-  const { label, icon, color = '#2196F3', children = [], message, options = [] } = data;
+  const { label, icon, color = '#2196F3', children = [], message, options = [], isEdgeSource } = data;
   const isQuickReply = message !== undefined;
   const { updateNode, getZoom } = useReactFlow();
   
@@ -268,7 +268,7 @@ const ContainerNode = memo(({ data, selected, width, height, id }) => {
   return (
     <div 
       ref={containerRef}
-      className={`container-node ${selected ? 'selected' : ''} ${isQuickReply ? 'quickreply-container' : ''}`} 
+        className={`container-node ${selected ? 'selected' : ''} ${isQuickReply ? 'quickreply-container' : ''} ${isEdgeSource ? 'edge-source' : ''}`}
       style={{ 
         borderTopColor: color,
         width: width || 'auto',

@@ -1,13 +1,23 @@
 .flow-toolbar {
   padding: 14px 20px;
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-  border-bottom: 1px solid #334155;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 14px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.flow-toolbar.dark-mode {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-bottom: 1px solid #334155;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.flow-toolbar.light-mode {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-bottom: 1px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
 .toolbar-section {
@@ -49,14 +59,24 @@
   top: 100%;
   left: 0;
   margin-top: 6px;
-  background: #1e293b;
-  border: 1px solid #334155;
   border-radius: 10px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 0 4px 8px rgba(0, 0, 0, 0.2);
   z-index: 1000;
   min-width: 200px;
   overflow: hidden;
   backdrop-filter: blur(10px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.flow-toolbar.dark-mode .add-node-menu {
+  background: #1e293b;
+  border: 1px solid #334155;
+}
+
+.flow-toolbar.light-mode .add-node-menu {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15), 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .menu-item {
@@ -65,7 +85,6 @@
   padding: 12px 18px;
   background: none;
   border: none;
-  color: #e2e8f0;
   text-align: left;
   cursor: pointer;
   font-size: 14px;
@@ -73,82 +92,179 @@
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+.flow-toolbar.dark-mode .menu-item {
+  color: #e2e8f0;
+}
+
+.flow-toolbar.light-mode .menu-item {
+  color: #374151;
+}
+
 .menu-item:hover {
-  background: #334155;
-  color: #fff;
   transform: translateX(4px);
 }
 
+.flow-toolbar.dark-mode .menu-item:hover {
+  background: #334155;
+  color: #fff;
+}
+
+.flow-toolbar.light-mode .menu-item:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
 .menu-item:not(:last-child) {
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid;
+}
+
+.flow-toolbar.dark-mode .menu-item:not(:last-child) {
+  border-bottom-color: #334155;
+}
+
+.flow-toolbar.light-mode .menu-item:not(:last-child) {
+  border-bottom-color: #e5e7eb;
 }
 
 .delete-btn {
-  padding: 8px 16px;
-  background: #d32f2f;
+  padding: 10px 18px;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
   border: none;
   color: white;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 14px;
-  transition: background 0.2s;
+  font-weight: 600;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.3);
+  letter-spacing: 0.3px;
 }
 
 .delete-btn:hover {
-  background: #c62828;
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+  transform: translateY(-1px);
 }
 
 .toolbar-btn {
-  padding: 8px 14px;
-  background: #334155;
-  border: 1px solid #475569;
-  color: #e2e8f0;
+  padding: 10px 16px;
+  border: none;
   cursor: pointer;
   border-radius: 8px;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  letter-spacing: 0.3px;
+  position: relative;
+  overflow: hidden;
 }
 
-.toolbar-btn:hover {
-  background: #475569;
+/* Default button styling */
+.flow-toolbar.dark-mode .toolbar-btn:not(.export-btn):not(.import-btn):not(.export-script-btn):not(.widget-settings-btn) {
+  background: linear-gradient(135deg, #334155 0%, #475569 100%);
+  border: 1px solid #475569;
+  color: #e2e8f0;
+}
+
+.flow-toolbar.light-mode .toolbar-btn:not(.export-btn):not(.import-btn):not(.export-script-btn):not(.widget-settings-btn) {
+  background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+  border: 1px solid #d1d5db;
+  color: #374151;
+}
+
+.flow-toolbar.dark-mode .toolbar-btn:hover:not(.export-btn):not(.import-btn):not(.export-script-btn):not(.widget-settings-btn) {
+  background: linear-gradient(135deg, #475569 0%, #64748b 100%);
   border-color: #64748b;
   color: #fff;
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
+.flow-toolbar.light-mode .toolbar-btn:hover:not(.export-btn):not(.import-btn):not(.export-script-btn):not(.widget-settings-btn) {
+  background: linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%);
+  border-color: #9ca3af;
+  color: #111827;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Export JSON Button - Modern Teal/Emerald */
 .export-btn {
-  background: #4CAF50;
+  background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+  border: none;
+  color: white;
+  box-shadow: 0 2px 4px rgba(20, 184, 166, 0.3);
 }
 
 .export-btn:hover {
-  background: #45a049;
+  background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.4);
+  transform: translateY(-1px);
 }
 
+/* Import JSON Button - Modern Sky Blue */
 .import-btn {
-  background: #2196F3;
+  background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+  border: none;
+  color: white;
   cursor: pointer;
   display: inline-block;
+  box-shadow: 0 2px 4px rgba(6, 182, 212, 0.3);
 }
 
 .import-btn:hover {
-  background: #1976D2;
+  background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+  box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4);
+  transform: translateY(-1px);
 }
 
+/* Export Script Button - Modern Indigo/Violet */
 .export-script-btn {
-  background: #FF9800;
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  border: none;
+  color: white;
+  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.3);
 }
 
 .export-script-btn:hover {
-  background: #F57C00;
+  background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+  transform: translateY(-1px);
+}
+
+/* Widget Settings Button */
+.widget-settings-btn {
+  background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+  border: none;
+  color: white;
+  box-shadow: 0 2px 4px rgba(139, 92, 246, 0.3);
+}
+
+.widget-settings-btn:hover {
+  background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+  transform: translateY(-1px);
 }
 
 .zoom-level {
-  padding: 6px 12px;
-  color: #fff;
-  font-size: 12px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
   margin-right: 8px;
+  border-radius: 8px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.flow-toolbar.dark-mode .zoom-level {
+  color: #e2e8f0;
+  background: linear-gradient(135deg, #334155 0%, #475569 100%);
+  border: 1px solid #475569;
+}
+
+.flow-toolbar.light-mode .zoom-level {
+  color: #374151;
+  background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+  border: 1px solid #d1d5db;
 }
 
