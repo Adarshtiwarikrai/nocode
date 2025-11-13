@@ -12,8 +12,6 @@ const ContainerNode = memo(({ data, selected, width, height, id }) => {
   const optionsContainerRef = useRef(null);
   const optionRefs = useRef([]);
   const [handlePositions, setHandlePositions] = useState([]);
-  const measuredHeightRef = useRef(null);
-  const resizeObserverRef = useRef(null);
   const isMeasuringRef = useRef(false);
   const lastMeasuredHeightRef = useRef(null);
   
@@ -21,63 +19,34 @@ const ContainerNode = memo(({ data, selected, width, height, id }) => {
   // Make sure we always use the options array for quick reply nodes
   const quickReplyOptions = isQuickReply ? (options || []) : [];
   
-  // Function to measure and update with improved accuracy
-  const measureAndUpdate = useCallback(() => {
+  // Measure handle positions only (doesn't affect height - no vibration)
+  const measureHandlePositions = useCallback(() => {
     if (!isQuickReply || !optionsContainerRef.current || !containerRef.current || quickReplyOptions.length === 0) {
       return;
     }
     
-    // Prevent concurrent measurements
-    if (isMeasuringRef.current) {
-      return;
-    }
-    
-    isMeasuringRef.current = true;
-    
-    // Wait for next animation frame to ensure DOM is fully stable
     requestAnimationFrame(() => {
-      if (!containerRef.current || !optionsContainerRef.current) {
-        isMeasuringRef.current = false;
-        return;
-      }
+      if (!containerRef.current || !optionsContainerRef.current) return;
       
       const containerRect = containerRef.current.getBoundingClientRect();
       const containerHeight = containerRect.height;
       
-      // Measure each option's position - ensure we have all refs
+      // Measure each option's position for handle alignment
       const positions = [];
-      let lastOptionBottom = 0;
-      let lastOptionIndex = -1;
       
-      // Check if we have all option refs - use querySelector as fallback for many options
-      const optionElements = [];
-      let allRefsReady = true;
-      
-      // First try to get refs
+      // Get all option elements
       for (let i = 0; i < quickReplyOptions.length; i++) {
         const refEl = optionRefs.current[i];
-        if (refEl) {
-          optionElements[i] = refEl;
-        } else {
+        if (!refEl) {
           // Fallback: try to find by data attribute
           const fallbackEl = containerRef.current.querySelector(`[data-option-index="${i}"]`);
           if (fallbackEl) {
-            optionElements[i] = fallbackEl;
-            optionRefs.current[i] = fallbackEl; // Cache it
-          } else {
-            allRefsReady = false;
+            optionRefs.current[i] = fallbackEl;
           }
         }
       }
       
-      // For many options, wait if refs aren't ready
-      if (!allRefsReady && quickReplyOptions.length > 15) {
-        setTimeout(() => measureAndUpdate(), 150);
-        return;
-      }
-      
-      // Measure each option's position
-      optionElements.forEach((optionEl, index) => {
+      optionRefs.current.forEach((optionEl, index) => {
         if (optionEl && index < quickReplyOptions.length) {
           const optionRect = optionEl.getBoundingClientRect();
           const containerTop = containerRect.top;
@@ -87,13 +56,6 @@ const ContainerNode = memo(({ data, selected, width, height, id }) => {
           const positionPercent = (optionCenterY / containerHeight) * 100;
           
           positions.push(Math.max(5, Math.min(95, positionPercent))); // Clamp between 5% and 95%
-          
-          // Track the bottom of the last option
-          const optionBottom = optionRect.bottom - containerTop;
-          if (index === quickReplyOptions.length - 1) {
-            lastOptionBottom = optionBottom;
-            lastOptionIndex = index;
-          }
         }
       });
       
@@ -101,62 +63,52 @@ const ContainerNode = memo(({ data, selected, width, height, id }) => {
       if (positions.length === quickReplyOptions.length) {
         setHandlePositions(positions);
       }
+    });
+  }, [isQuickReply, quickReplyOptions.length]);
+  
+  // One-time safety check: only update height if options are actually going outside
+  const safetyCheckHeight = useCallback(() => {
+    if (!isQuickReply || !optionsContainerRef.current || !containerRef.current || quickReplyOptions.length === 0) {
+      return;
+    }
+    
+    // Only run once per option count change
+    if (isMeasuringRef.current) {
+      return;
+    }
+    
+    isMeasuringRef.current = true;
+    
+    setTimeout(() => {
+      if (!containerRef.current || !optionsContainerRef.current) {
+        isMeasuringRef.current = false;
+        return;
+      }
       
-      // Measure total content height more accurately
+      // Measure actual content height
+      const optionsContainerHeight = optionsContainerRef.current.scrollHeight;
       const messageArea = containerRef.current.querySelector('.container-message-area');
       const messageHeight = messageArea ? messageArea.getBoundingClientRect().height : 70;
-      
       const addOptionsBtn = containerRef.current.querySelector('.container-add-options');
       const addOptionsHeight = addOptionsBtn ? addOptionsBtn.getBoundingClientRect().height : 40;
-      
       const header = containerRef.current.querySelector('.container-header');
       const headerHeight = header ? header.getBoundingClientRect().height : 40;
       
-      // Calculate total needed height with dynamic buffer based on option count
       const contentPadding = 24;
+      const safetyBuffer = 40;
+      const measuredNeededHeight = headerHeight + messageHeight + optionsContainerHeight + addOptionsHeight + contentPadding + safetyBuffer;
       
-      // Use scrollHeight as primary measurement for many options (more reliable)
-      const optionsContainerHeight = optionsContainerRef.current ? optionsContainerRef.current.scrollHeight : 0;
-      
-      // For many options, prefer scrollHeight over lastOptionBottom (more accurate)
-      let effectiveLastOptionBottom;
-      if (quickReplyOptions.length > 20) {
-        // For many options, use scrollHeight which is more reliable
-        effectiveLastOptionBottom = optionsContainerHeight > 0 ? optionsContainerHeight : lastOptionBottom;
-      } else {
-        // For fewer options, use measured position
-        effectiveLastOptionBottom = lastOptionBottom > 0 ? lastOptionBottom : optionsContainerHeight;
-      }
-      
-      // Increase buffer significantly for many options
-      const dynamicBuffer = quickReplyOptions.length > 30 
-        ? 100 + (quickReplyOptions.length - 30) * 3  // Extra 3px per option after 30
-        : quickReplyOptions.length > 20
-        ? 80 + (quickReplyOptions.length - 20) * 2  // Extra 2px per option after 20
-        : 60;
-      
-      const totalNeededHeight = headerHeight + messageHeight + effectiveLastOptionBottom + addOptionsHeight + contentPadding + dynamicBuffer;
-      
-      measuredHeightRef.current = totalNeededHeight;
-      
-      // Update node height only if there's a significant difference (prevent vibration)
       const currentHeight = height || 0;
-      const heightDifference = Math.abs(currentHeight - totalNeededHeight);
-      const threshold = 10; // Only update if difference is more than 10px
+      const safetyThreshold = 30; // Only update if difference is >30px (real problem)
       
-      // Only update if:
-      // 1. Current height is significantly smaller than needed, OR
-      // 2. We haven't measured this height before (first measurement)
-      if (currentHeight < totalNeededHeight - threshold || lastMeasuredHeightRef.current !== totalNeededHeight) {
-        // Only update if the new height is different enough from last update
-        if (!lastMeasuredHeightRef.current || Math.abs(lastMeasuredHeightRef.current - totalNeededHeight) >= threshold) {
-          updateNode(id, { height: totalNeededHeight });
-          lastMeasuredHeightRef.current = totalNeededHeight;
-        }
+      // Only update if current height is significantly too small (options going outside)
+      if (currentHeight < measuredNeededHeight - safetyThreshold) {
+        updateNode(id, { height: measuredNeededHeight });
+        lastMeasuredHeightRef.current = measuredNeededHeight;
       }
       
       isMeasuringRef.current = false;
-    });
+    }, 300); // Single check after render
   }, [isQuickReply, quickReplyOptions.length, height, id, updateNode]);
   
   // Reset refs when options change
@@ -166,112 +118,42 @@ const ContainerNode = memo(({ data, selected, width, height, id }) => {
     // Clear old refs when options count changes
     const currentCount = quickReplyOptions.length;
     if (optionRefs.current.length > currentCount) {
-      // Remove refs for options that no longer exist
       for (let i = currentCount; i < optionRefs.current.length; i++) {
         delete optionRefs.current[i];
       }
     }
   }, [isQuickReply, quickReplyOptions.length]);
   
-  // Initial measurement when options change - fewer passes but more accurate
+  // Measure handle positions when options change (doesn't affect height)
   useEffect(() => {
     if (!isQuickReply || quickReplyOptions.length === 0) {
       return;
     }
     
-    // Reset measurement flag when options change
+    // Measure handle positions after render (for alignment only)
+    const timeout = setTimeout(() => {
+      measureHandlePositions();
+    }, 100);
+    
+    return () => clearTimeout(timeout);
+  }, [isQuickReply, quickReplyOptions.length, measureHandlePositions]);
+  
+  // One-time safety check: only if options are going outside (>30px difference)
+  useEffect(() => {
+    if (!isQuickReply || quickReplyOptions.length === 0) {
+      return;
+    }
+    
+    // Reset flag when options change
     isMeasuringRef.current = false;
-    lastMeasuredHeightRef.current = null;
     
-    // For many options, use fewer but more spaced out passes to prevent vibration
-    const delays = quickReplyOptions.length > 30 
-      ? [300, 600]  // Only 2 passes with longer delays for many options
-      : quickReplyOptions.length > 20
-      ? [200, 500]
-      : [100, 300];
+    // Single safety check after render
+    const timeout = setTimeout(() => {
+      safetyCheckHeight();
+    }, 400);
     
-    const timeouts = [];
-    
-    delays.forEach((delay) => {
-      const timeout = setTimeout(() => {
-        if (!isMeasuringRef.current) {
-          measureAndUpdate();
-        }
-      }, delay);
-      timeouts.push(timeout);
-    });
-    
-    return () => {
-      timeouts.forEach(timeout => clearTimeout(timeout));
-    };
-  }, [isQuickReply, quickReplyOptions.length, measureAndUpdate]);
-  
-  // Re-measure when height changes (after React Flow updates it) - but debounced
-  useEffect(() => {
-    if (!isQuickReply || quickReplyOptions.length === 0 || !height) {
-      return;
-    }
-    
-    // Only re-measure if height changed significantly (prevent feedback loops)
-    const heightChanged = lastMeasuredHeightRef.current === null || 
-                         Math.abs(height - lastMeasuredHeightRef.current) > 5;
-    
-    if (!heightChanged) {
-      return; // Height hasn't changed enough, skip re-measurement
-    }
-    
-    // Debounce re-measurement to prevent vibration
-    const remeasureTimeout = setTimeout(() => {
-      // Only measure once, not multiple times
-      measureAndUpdate();
-    }, 200); // Longer delay to prevent rapid re-measurements
-    
-    return () => {
-      clearTimeout(remeasureTimeout);
-    };
-  }, [height, isQuickReply, quickReplyOptions.length, measureAndUpdate]);
-  
-  // Setup ResizeObserver to watch for container size changes with strong debouncing
-  useEffect(() => {
-    if (!isQuickReply || !containerRef.current) {
-      return;
-    }
-    
-    let resizeTimeout;
-    let lastObservedHeight = null;
-    
-    // Create ResizeObserver to watch for size changes with strong debouncing
-    resizeObserverRef.current = new ResizeObserver((entries) => {
-      if (!entries[0]) return;
-      
-      const newHeight = entries[0].contentRect.height;
-      
-      // Only trigger if height changed significantly (prevent micro-adjustments)
-      if (lastObservedHeight !== null && Math.abs(newHeight - lastObservedHeight) < 5) {
-        return; // Height change too small, ignore
-      }
-      
-      lastObservedHeight = newHeight;
-      
-      // Strong debounce to prevent vibration
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(() => {
-        // Only measure if not already measuring
-        if (!isMeasuringRef.current) {
-          measureAndUpdate();
-        }
-      }, 300); // Longer debounce delay
-    });
-    
-    resizeObserverRef.current.observe(containerRef.current);
-    
-    return () => {
-      clearTimeout(resizeTimeout);
-      if (resizeObserverRef.current) {
-        resizeObserverRef.current.disconnect();
-      }
-    };
-  }, [isQuickReply, measureAndUpdate]);
+    return () => clearTimeout(timeout);
+  }, [isQuickReply, quickReplyOptions.length, safetyCheckHeight]);
 
   return (
     <div 

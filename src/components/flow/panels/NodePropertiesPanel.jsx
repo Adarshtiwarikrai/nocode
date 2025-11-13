@@ -61,20 +61,21 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
             setNodes((nds) => {
               const updated = nds.map((n) => {
                 if (n.id === node.id) {
-                  // Calculate required height for new option count
-                  // Add extra buffer to ensure last option doesn't go outside
+                  // Calculate required height for new option count - immediate stable update
+                  // Use generous calculation that already includes buffers
                   const { requiredHeight } = calculateMinNodeSize({
                     handleCount: newOptions.length,
                     handleSpacingPercent: 12,
                     baseMinHeight: 80,
                   });
                   
-                  // Add extra 50px buffer to ensure last option stays inside
-                  const finalHeight = requiredHeight + 50;
+                  // The calculation already includes generous buffers, so we use it directly
+                  // This ensures instant, stable height without vibration
+                  const finalHeight = requiredHeight;
                   
                   return {
                     ...n,
-                    height: finalHeight, // Always set to required height + buffer
+                    height: finalHeight, // Immediate stable height
                     data: {
                       ...n.data,
                       options: newOptions,
@@ -161,20 +162,21 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
                 setNodes((nds) => {
                   const updated = nds.map((n) => {
                     if (n.id === node.id) {
-                      // Calculate required height for new option count
-                      // Add extra buffer to ensure last option doesn't go outside
+                      // Calculate required height for new option count - immediate stable update
+                      // Use generous calculation that already includes buffers
                       const { requiredHeight } = calculateMinNodeSize({
                         handleCount: newOptions.length,
                         handleSpacingPercent: 12,
                         baseMinHeight: 80,
                       });
                       
-                      // Add extra 50px buffer to ensure last option stays inside
-                      const finalHeight = requiredHeight + 50;
+                      // The calculation already includes generous buffers, so we use it directly
+                      // This ensures instant, stable height without vibration
+                      const finalHeight = requiredHeight;
                       
                       return {
                         ...n,
-                        height: finalHeight, // Always set to required height + buffer
+                        height: finalHeight, // Immediate stable height
                         data: {
                           ...n.data,
                           options: newOptions,

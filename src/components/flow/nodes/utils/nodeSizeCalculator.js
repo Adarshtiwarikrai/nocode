@@ -36,12 +36,12 @@ export function calculateMinNodeSize({
   // - Each option display: ~28px (text ~14px + padding 8px + gap 6px = ~28px)
   // - Bottom space for last handle: ~30px
   
-  // Content area requirements - VERY generous values to prevent scrolling
-  // These are intentionally large to account for all edge cases
-  const contentPadding = 24; // Increased padding (8px top + 8px bottom + extra buffer)
-  const messageAreaHeight = 50; // Message text + border + margins (very generous)
-  const optionItemHeight = 40; // Each option item (VERY generous - accounts for text wrapping, padding, gap)
-  const bottomSpace = 60; // Space below last option for handle visibility + extra buffer to prevent options going outside
+  // Content area requirements - VERY generous values to prevent scrolling and ensure stability
+  // These are intentionally large to account for all edge cases and prevent options going outside
+  const contentPadding = 28; // Increased padding (8px top + 8px bottom + extra buffer)
+  const messageAreaHeight = 55; // Message text + border + margins (very generous)
+  const optionItemHeight = 42; // Each option item (VERY generous - accounts for text wrapping, padding, gap, browser differences)
+  const bottomSpace = 70; // Space below last option for handle visibility + extra buffer to prevent options going outside
   
   // Calculate height needed for content
   const contentHeight = contentPadding + messageAreaHeight + (handleCount * optionItemHeight) + bottomSpace;
