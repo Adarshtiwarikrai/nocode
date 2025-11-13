@@ -1,27 +1,42 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { Handle, Position, NodeResizer } from '@xyflow/react';
+import { calculateMinNodeSize } from './utils/nodeSizeCalculator';
 import './QuickReplyNode.css';
 
-const QuickReplyNode = memo(({ data, selected, width, height }) => {
+const QuickReplyNode = memo(({ data, selected, width, height, id }) => {
   const { message, options = [] } = data;
   const hasConnections = data.connections || {};
+  
+  // Calculate required size based on handle count
+  const { minWidth, minHeight } = useMemo(() => 
+    calculateMinNodeSize({
+      handleCount: options.length,
+      handleSpacingPercent: 12, // QuickReply uses 12% spacing between handles
+      baseMinWidth: 150,
+      baseMinHeight: 80,
+    }), 
+    [options.length]
+  );
 
   return (
     <div 
       className={`quickreply-node ${selected ? 'selected' : ''}`} 
       style={{ 
         borderColor: data.color || '#2196F3',
-        width: width || 'auto',
-        minWidth: '150px',
-        height: height || 'auto',
-        minHeight: '80px',
+        width: width || minWidth,
+        minWidth: `${minWidth}px`,
+        height: height || minHeight,
+        minHeight: `${minHeight}px`,
+        overflow: 'visible',
       }}
     >
       <NodeResizer
         color={data.color || '#2196F3'}
         isVisible={selected}
-        minWidth={150}
-        minHeight={80}
+        minWidth={minWidth}
+        minHeight={minHeight}
+        maxWidth={undefined}
+        maxHeight={undefined}
       />
       <div className="node-header" style={{ backgroundColor: data.color || '#2196F3' }}>
         <span className="node-icon">💬</span>
@@ -44,7 +59,7 @@ const QuickReplyNode = memo(({ data, selected, width, height }) => {
         ))}
       </div>
 
-      {/* Option Handles */}
+      {/* All Option Handles */}
       {options.map((_, index) => (
         <Handle
           key={`option-${index}`}

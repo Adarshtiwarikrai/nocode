@@ -1,11 +1,38 @@
-import { memo } from 'react';
+import { memo, useMemo } from 'react';
 import { Handle, Position, NodeResizer } from '@xyflow/react';
+import { calculateMinNodeSize } from './utils/nodeSizeCalculator';
 import BaseNode from './BaseNode';
 import './ConditionNode.css';
 
-const ConditionNode = memo(({ data, selected, width, height }) => {
+const ConditionNode = memo(({ data, selected, width, height, id }) => {
   const { ifCondition, elseIfConditions = [], elseNode } = data;
   const hasConnections = data.connections || {};
+  
+  // Calculate total handle count
+  const handleCount = (ifCondition ? 1 : 0) + elseIfConditions.length + (elseNode ? 1 : 0);
+  
+  // Calculate required size based on handle count
+  const { minWidth, minHeight } = useMemo(() => 
+    calculateMinNodeSize({
+      handleCount: handleCount,
+      handleSpacingPercent: 15, // Condition uses 15% spacing between handles
+      baseMinWidth: 180,
+      baseMinHeight: 100,
+    }), 
+    [handleCount]
+  );
+  
+  // Build handle list with positions
+  const allHandles = [];
+  if (ifCondition) {
+    allHandles.push({ id: 'if', label: 'IF', position: 30 });
+  }
+  elseIfConditions.forEach((_, index) => {
+    allHandles.push({ id: `elseif-${index}`, label: `ELSE IF ${index + 1}`, position: 40 + (index * 15) });
+  });
+  if (elseNode) {
+    allHandles.push({ id: 'else', label: 'ELSE', position: null, isBottom: true });
+  }
 
   return (
     <div 
@@ -13,16 +40,18 @@ const ConditionNode = memo(({ data, selected, width, height }) => {
       style={{ 
         borderColor: data.color || '#2196F3',
         width: width || 'auto',
-        minWidth: '180px',
+        minWidth: `${minWidth}px`,
         height: height || 'auto',
-        minHeight: '100px',
+        minHeight: `${minHeight}px`,
       }}
     >
       <NodeResizer
         color={data.color || '#2196F3'}
         isVisible={selected}
-        minWidth={180}
-        minHeight={100}
+        minWidth={minWidth}
+        minHeight={minHeight}
+        maxWidth={undefined}
+        maxHeight={undefined}
       />
       <div className="node-header" style={{ backgroundColor: data.color || '#2196F3' }}>
         <span className="node-icon">❓</span>
@@ -64,39 +93,17 @@ const ConditionNode = memo(({ data, selected, width, height }) => {
         )}
       </div>
 
-      {/* IF Handle */}
-      {ifCondition && (
+      {/* All Handles */}
+      {allHandles.map((handle) => (
         <Handle
+          key={handle.id}
           type="source"
           position={Position.Right}
-          id="if"
+          id={handle.id}
           className="node-handle condition-handle"
-          style={{ top: '30%' }}
-        />
-      )}
-
-      {/* ELSE IF Handles */}
-      {elseIfConditions.map((_, index) => (
-        <Handle
-          key={`elseif-${index}`}
-          type="source"
-          position={Position.Right}
-          id={`elseif-${index}`}
-          className="node-handle condition-handle"
-          style={{ top: `${40 + (index * 15)}%` }}
+          style={handle.isBottom ? { bottom: '20%' } : { top: `${handle.position}%` }}
         />
       ))}
-
-      {/* ELSE Handle */}
-      {elseNode && (
-        <Handle
-          type="source"
-          position={Position.Right}
-          id="else"
-          className="node-handle condition-handle"
-          style={{ bottom: '20%' }}
-        />
-      )}
     </div>
   );
 });

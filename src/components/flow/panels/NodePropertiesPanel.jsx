@@ -1,4 +1,5 @@
 import { memo, useRef, useState, useEffect } from 'react';
+import { calculateMinNodeSize } from '../nodes/utils/nodeSizeCalculator';
 import './NodePropertiesPanel.css';
 
 const API_TYPES = ['GET', 'POST', 'PUT', 'DELETE'];
@@ -56,12 +57,24 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
             const newOptions = [...currentOptions, { text: '', value: '' }];
             const optionIndex = currentOptions.length;
             
-            // Update both options and children immediately
+            // Update both options and children immediately, and auto-resize
             setNodes((nds) => {
               const updated = nds.map((n) => {
                 if (n.id === node.id) {
+                  // Calculate required height for new option count
+                  // Add extra buffer to ensure last option doesn't go outside
+                  const { requiredHeight } = calculateMinNodeSize({
+                    handleCount: newOptions.length,
+                    handleSpacingPercent: 12,
+                    baseMinHeight: 80,
+                  });
+                  
+                  // Add extra 50px buffer to ensure last option stays inside
+                  const finalHeight = requiredHeight + 50;
+                  
                   return {
                     ...n,
+                    height: finalHeight, // Always set to required height + buffer
                     data: {
                       ...n.data,
                       options: newOptions,
@@ -144,12 +157,24 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
                 const currentOptions = node.data.options || [];
                 const newOptions = currentOptions.filter((_, i) => i !== index);
                 
-                // Update both options and children immediately
+                // Update both options and children immediately, and auto-resize
                 setNodes((nds) => {
                   const updated = nds.map((n) => {
                     if (n.id === node.id) {
+                      // Calculate required height for new option count
+                      // Add extra buffer to ensure last option doesn't go outside
+                      const { requiredHeight } = calculateMinNodeSize({
+                        handleCount: newOptions.length,
+                        handleSpacingPercent: 12,
+                        baseMinHeight: 80,
+                      });
+                      
+                      // Add extra 50px buffer to ensure last option stays inside
+                      const finalHeight = requiredHeight + 50;
+                      
                       return {
                         ...n,
+                        height: finalHeight, // Always set to required height + buffer
                         data: {
                           ...n.data,
                           options: newOptions,

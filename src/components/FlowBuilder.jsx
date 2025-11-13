@@ -13,6 +13,7 @@ import '@xyflow/react/dist/style.css';
 import { generateWidgetScript, downloadAsScript } from '../utils/codeGenerator';
 import { nodeTypes } from './flow/nodes';
 import { edgeTypes } from './flow/edges';
+import { calculateMinNodeSize } from './flow/nodes/utils/nodeSizeCalculator';
 import FlowToolbar from './flow/toolbar/FlowToolbar';
 import NodePropertiesPanel from './flow/panels/NodePropertiesPanel';
 import WidgetSettingsPanel from './flow/panels/WidgetSettingsPanel';
@@ -128,7 +129,72 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
   }
 
   // Initialize React Flow state (only once on mount - never re-initialize)
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialReactFlowNodesRef.current);
+  const [nodes, setNodes, onNodesChangeBase] = useNodesState(initialReactFlowNodesRef.current);
+  
+  // Custom onNodesChange that enforces minimum sizes on resize
+  const onNodesChange = useCallback((changes) => {
+    // Apply changes first
+    onNodesChangeBase(changes);
+    
+    // Always enforce minimum sizes on every change (to catch all resize attempts)
+    // This ensures nodes can't be resized below minimum
+    requestAnimationFrame(() => {
+        setNodes((nds) => {
+          let needsUpdate = false;
+          const updated = nds.map((node) => {
+            // Quick Reply Node (legacy) or Container Node with Quick Reply
+            if (node.type === 'quickreply' || (node.type === 'container' && node.data.message !== undefined)) {
+              const options = node.data.options || [];
+              const { minHeight, minWidth } = calculateMinNodeSize({
+                handleCount: options.length,
+                handleSpacingPercent: 12,
+                baseMinHeight: 80,
+                baseMinWidth: 150,
+              });
+              
+              const currentHeight = node.height || minHeight;
+              const currentWidth = node.width || minWidth;
+              const newHeight = currentHeight < minHeight ? minHeight : currentHeight;
+              const newWidth = currentWidth < minWidth ? minWidth : currentWidth;
+              
+              if (newHeight !== currentHeight || newWidth !== currentWidth) {
+                needsUpdate = true;
+                return { ...node, height: newHeight, width: newWidth };
+              }
+            }
+            
+            // Condition Node
+            if (node.type === 'condition') {
+              const ifCondition = node.data.ifCondition;
+              const elseIfConditions = node.data.elseIfConditions || [];
+              const elseNode = node.data.elseNode;
+              const handleCount = (ifCondition ? 1 : 0) + elseIfConditions.length + (elseNode ? 1 : 0);
+              
+              const { minHeight, minWidth } = calculateMinNodeSize({
+                handleCount: handleCount,
+                handleSpacingPercent: 15,
+                baseMinHeight: 100,
+                baseMinWidth: 180,
+              });
+              
+              const currentHeight = node.height || minHeight;
+              const currentWidth = node.width || minWidth;
+              const newHeight = currentHeight < minHeight ? minHeight : currentHeight;
+              const newWidth = currentWidth < minWidth ? minWidth : currentWidth;
+              
+              if (newHeight !== currentHeight || newWidth !== currentWidth) {
+                needsUpdate = true;
+                return { ...node, height: newHeight, width: newWidth };
+              }
+            }
+            
+            return node;
+          });
+          
+          return needsUpdate ? updated : nds;
+        });
+      });
+  }, [onNodesChangeBase, setNodes]);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialReactFlowEdgesRef.current);
   const [selectedNode, setSelectedNode] = useState(null);
   const [selectedEdge, setSelectedEdge] = useState(null);
@@ -193,6 +259,70 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
   useEffect(() => {
     edgesRef.current = edges;
   }, [edges]);
+
+  // Auto-resize nodes when options/conditions change
+  const prevNodesDataRef = useRef(new Map());
+  useEffect(() => {
+    setNodes((nds) => {
+      let updated = false;
+      const updatedNodes = nds.map((node) => {
+        // Quick Reply Node
+        if (node.type === 'quickreply') {
+          const options = node.data.options || [];
+          const optionsKey = JSON.stringify(options.map(o => o.text || ''));
+          const prevKey = prevNodesDataRef.current.get(node.id);
+          
+          // Only update if options actually changed
+          if (prevKey !== optionsKey) {
+            prevNodesDataRef.current.set(node.id, optionsKey);
+            
+            const { requiredHeight } = calculateMinNodeSize({
+              handleCount: options.length,
+              handleSpacingPercent: 12,
+              baseMinHeight: 80,
+            });
+            
+            const currentHeight = node.height || 80;
+            if (currentHeight < requiredHeight) {
+              updated = true;
+              return { ...node, height: requiredHeight };
+            }
+          }
+        }
+        
+        // Condition Node
+        if (node.type === 'condition') {
+          const ifCondition = node.data.ifCondition;
+          const elseIfConditions = node.data.elseIfConditions || [];
+          const elseNode = node.data.elseNode;
+          const handleCount = (ifCondition ? 1 : 0) + elseIfConditions.length + (elseNode ? 1 : 0);
+          const conditionKey = `${ifCondition ? '1' : '0'}-${elseIfConditions.length}-${elseNode ? '1' : '0'}`;
+          const prevKey = prevNodesDataRef.current.get(node.id);
+          
+          // Only update if conditions actually changed
+          if (prevKey !== conditionKey) {
+            prevNodesDataRef.current.set(node.id, conditionKey);
+            
+            const { requiredHeight } = calculateMinNodeSize({
+              handleCount: handleCount,
+              handleSpacingPercent: 15,
+              baseMinHeight: 100,
+            });
+            
+            const currentHeight = node.height || 100;
+            if (currentHeight < requiredHeight) {
+              updated = true;
+              return { ...node, height: requiredHeight };
+            }
+          }
+        }
+        
+        return node;
+      });
+      
+      return updated ? updatedNodes : nds;
+    });
+  }, [nodes, setNodes]);
 
   // Sync function - ONLY syncs on explicit user actions, NEVER automatically
   // This is the ONLY place that updates parent state - all other updates are local to React Flow
