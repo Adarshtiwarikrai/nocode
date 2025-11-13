@@ -92,6 +92,8 @@ const convertToReactFlowEdge = (oldConn, nodes) => {
       branch: oldConn.branch || null,
       isLoop: oldConn.isLoop || false,
       loopIterations: oldConn.loopIterations || 5,
+      color: oldConn.color || '#666', // Preserve edge color
+      width: oldConn.width || 2, // Preserve edge width
     },
   };
 };
@@ -106,6 +108,8 @@ const convertFromReactFlowEdge = (rfEdge) => {
     sourceHandle: rfEdge.sourceHandle || null, // Also preserve sourceHandle directly for code generator
     isLoop: rfEdge.data?.isLoop || false,
     loopIterations: rfEdge.data?.loopIterations || 5,
+    color: rfEdge.data?.color || '#666', // Preserve edge color
+    width: rfEdge.data?.width || 2, // Preserve edge width
   };
 };
 
@@ -129,6 +133,9 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
   const [selectedNode, setSelectedNode] = useState(null);
   const [selectedEdge, setSelectedEdge] = useState(null);
   const [darkMode, setDarkMode] = useState(false);
+  const [edgeType, setEdgeType] = useState('smooth'); // 'smooth', 'straight', or 'step'
+  const [edgeColor, setEdgeColor] = useState('#666'); // Default edge color
+  const [edgeWidth, setEdgeWidth] = useState(2); // Default edge width
   const [showPropertiesPanel, setShowPropertiesPanel] = useState(false);
   const [showWidgetSettings, setShowWidgetSettings] = useState(false);
   const [widgetSettings, setWidgetSettings] = useState({
@@ -264,10 +271,12 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
         id: edgeId, // Ensure unique ID for React key prop
         sourceHandle: params.sourceHandle || null, // Preserve the handle ID
         targetHandle: params.targetHandle || null, // Preserve target handle too
-        type: 'conditional',
+        type: edgeType, // Use selected edge type
         data: {
           branch: params.sourceHandle || null,
           isLoop: false,
+          color: edgeColor, // Use selected edge color
+          width: edgeWidth, // Use selected edge width
         },
       };
 
@@ -294,7 +303,7 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
       }, 600);
       return newEdges;
     });
-  }, [setEdges, syncToParent]);
+  }, [setEdges, syncToParent, edgeType, edgeColor, edgeWidth]);
 
   // Handle node deletion - also deletes child nodes
   const handleDeleteNode = useCallback((nodeId) => {
@@ -726,6 +735,12 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
         <NodeSidebar
           onAddNode={handleAddNode}
           darkMode={darkMode}
+          edgeType={edgeType}
+          onEdgeTypeChange={setEdgeType}
+          edgeColor={edgeColor}
+          onEdgeColorChange={setEdgeColor}
+          edgeWidth={edgeWidth}
+          onEdgeWidthChange={setEdgeWidth}
         />
 
         <div className={`flow-canvas ${darkMode ? 'dark-mode' : ''}`}>
@@ -744,6 +759,7 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
             edgeTypes={edgeTypes}
             onControlsReady={setFlowControls}
             darkMode={darkMode}
+            edgeType={edgeType}
             onDropNode={(nodeType, position) => {
               // Handle node drop from sidebar
               const getNodeConfig = (type) => {

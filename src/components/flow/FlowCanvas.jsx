@@ -42,6 +42,7 @@ const FlowCanvasInner = memo(function FlowCanvasInner({
   onControlsReady,
   darkMode,
   onDropNode,
+  edgeType = 'smooth',
 }) {
   const controls = useFlowControls();
   const controlsReadyRef = useRef(false);
@@ -98,7 +99,7 @@ const FlowCanvasInner = memo(function FlowCanvasInner({
       deleteKeyCode={null}
       multiSelectionKeyCode={null}
       connectionMode="loose"
-      defaultEdgeOptions={{ type: 'conditional' }}
+      defaultEdgeOptions={{ type: edgeType }}
       onConnectStart={undefined}
       onConnectEnd={undefined}
       isValidConnection={(connection) => {

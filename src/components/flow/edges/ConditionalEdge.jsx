@@ -1,6 +1,6 @@
-import { getBezierPath } from '@xyflow/react';
+import { BaseEdge, getBezierPath } from '@xyflow/react';
 
-export default function ConditionalEdge({
+export default function SmoothEdge({
   id,
   sourceX,
   sourceY,
@@ -22,15 +22,14 @@ export default function ConditionalEdge({
   });
 
   const isLoop = data?.isLoop || false;
-  const edgeColor = isLoop ? '#9C27B0' : '#666';
-  const edgeWidth = isLoop ? 3 : 2;
+  const edgeColor = isLoop ? '#9C27B0' : (data?.color || '#666');
+  const edgeWidth = isLoop ? 3 : (data?.width || 2);
 
   return (
-    <path
+    <BaseEdge
       id={id}
+      path={edgePath}
       style={{ ...style, stroke: edgeColor, strokeWidth: edgeWidth }}
-      className="react-flow__edge-path"
-      d={edgePath}
       markerEnd={markerEnd}
     />
   );
