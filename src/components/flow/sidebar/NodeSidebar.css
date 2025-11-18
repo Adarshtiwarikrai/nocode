@@ -231,7 +231,6 @@
   color: #64748b;
 }
 
-/* Modern Dropdown Menu System */
 .modern-menu-container {
   padding: 12px;
   border-bottom: 1px solid #e5e7eb;
@@ -369,7 +368,6 @@
   color: #3b82f6;
 }
 
-/* Modern Dropdown */
 .modern-dropdown {
   position: fixed;
   min-width: 280px;
@@ -536,7 +534,6 @@
   color: #3b82f6;
 }
 
-/* Modern Submenu */
 .modern-submenu {
   position: fixed;
   min-width: 240px;
@@ -608,7 +605,6 @@
   flex: 1;
 }
 
-/* Color Submenu */
 .modern-submenu-color {
   min-width: 200px;
 }
@@ -696,7 +692,6 @@
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
 }
 
-/* Width Submenu */
 .modern-submenu-width {
   min-width: 220px;
 }
@@ -856,12 +851,9 @@
   background: #60a5fa;
 }
 
-/* Actions dropdown items - normal colors matching sidebar design */
 .modern-dropdown .dropdown-item label {
   cursor: pointer;
 }
-
-/* Edge Type Selector - REMOVED (replaced by modern dropdown) */
 
 .edge-type-label {
   display: block;
@@ -948,7 +940,6 @@
   flex: 1;
 }
 
-/* Edge Color Selector */
 .edge-color-selector {
   padding: 16px;
   border-bottom: 1px solid #e5e7eb;
@@ -1063,7 +1054,6 @@
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
 }
 
-/* Edge Width Selector */
 .edge-width-selector {
   padding: 16px;
   border-bottom: 1px solid #e5e7eb;

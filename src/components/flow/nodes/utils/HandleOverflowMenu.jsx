@@ -2,11 +2,6 @@ import { memo, useState, useRef, useEffect } from 'react';
 import { Handle, Position } from '@xyflow/react';
 import './HandleOverflowMenu.css';
 
-/**
- * Component to show collapsed handles in a dropdown menu
- * Used when node is too small to show all handles
- * All handles are still rendered for connections, but shown in a menu
- */
 const HandleOverflowMenu = memo(({ 
   handles = [], 
   nodeId, 
@@ -16,7 +11,6 @@ const HandleOverflowMenu = memo(({
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
-  // Close menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -39,7 +33,6 @@ const HandleOverflowMenu = memo(({
 
   return (
     <div className="handle-overflow-menu" ref={menuRef}>
-      {/* Main trigger button (not a handle, just visual) */}
       <div
         className="handle-overflow-trigger"
         style={{ 
@@ -66,7 +59,6 @@ const HandleOverflowMenu = memo(({
         <span style={{ color: 'white', fontSize: '10px', fontWeight: 'bold' }}>⋯</span>
       </div>
       
-      {/* Render all overflow handles (stacked at center, connectable) */}
       {handles.map((handle, index) => (
         <Handle
           key={handle.id || index}
@@ -75,15 +67,14 @@ const HandleOverflowMenu = memo(({
           id={handle.id}
           className="node-handle handle-overflow-hidden"
           style={{ 
-            top: `${50 + (index - handles.length / 2) * 8}%`, // Stack them vertically with spacing
-            opacity: isOpen ? 0.5 : 0.1, // Slightly visible when closed, more visible when open
-            pointerEvents: 'auto', // Always allow connections
+            top: `${50 + (index - handles.length / 2) * 8}%`,
+            opacity: isOpen ? 0.5 : 0.1,
+            pointerEvents: 'auto',
             zIndex: 999 + index,
           }}
         />
       ))}
       
-      {/* Dropdown menu for visual reference */}
       {isOpen && (
         <div className="handle-overflow-dropdown">
           <div className="handle-overflow-header">

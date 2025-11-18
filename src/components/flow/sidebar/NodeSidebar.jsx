@@ -60,7 +60,6 @@ export default function NodeSidebar({
   const edgesMenuRef = useRef(null);
   const actionsMenuRef = useRef(null);
   
-  // Update dropdown position when menu is hovered
   useEffect(() => {
     if (hoveredMenu === 'nodes' && nodesMenuRef.current) {
       const rect = nodesMenuRef.current.getBoundingClientRect();
@@ -83,7 +82,6 @@ export default function NodeSidebar({
     }
   }, [hoveredMenu]);
   
-  // Update submenu position when submenu is hovered
   useEffect(() => {
     if (hoveredSubmenu && edgesMenuRef.current) {
       const rect = edgesMenuRef.current.getBoundingClientRect();
@@ -131,7 +129,6 @@ export default function NodeSidebar({
     e.dataTransfer.setData('application/json', JSON.stringify({ id: nodeType }));
   };
 
-  // Close menus when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (nodesMenuRef.current && !nodesMenuRef.current.contains(event.target)) {
@@ -159,9 +156,7 @@ export default function NodeSidebar({
         />
       </div>
 
-      {/* Modern Dropdown Menu System */}
       <div className="modern-menu-container">
-        {/* Add Edge Button */}
             <button
           className={`modern-menu-button add-edge-button ${isEdgeMode ? 'active' : ''}`}
           onClick={onAddEdge}
@@ -172,7 +167,6 @@ export default function NodeSidebar({
           {isEdgeMode && <span className="edge-mode-indicator">●</span>}
         </button>
 
-        {/* Nodes Menu */}
         <div
           ref={nodesMenuRef}
           className="modern-menu-item"
@@ -220,7 +214,6 @@ export default function NodeSidebar({
             )}
           </div>
 
-        {/* Edges Menu */}
         <div
           ref={edgesMenuRef}
           className="modern-menu-item"
@@ -244,7 +237,6 @@ export default function NodeSidebar({
                 top: `${dropdownPosition.top}px`,
               }}
             >
-              {/* Edge Type */}
               <div
                 className="dropdown-item dropdown-item-with-submenu"
                 onMouseEnter={() => setHoveredSubmenu('type')}
@@ -281,7 +273,6 @@ export default function NodeSidebar({
                 )}
               </div>
 
-              {/* Edge Color */}
               <div
                 className="dropdown-item dropdown-item-with-submenu"
                 onMouseEnter={() => setHoveredSubmenu('color')}
@@ -335,7 +326,6 @@ export default function NodeSidebar({
                 )}
               </div>
 
-              {/* Edge Width */}
               <div
                 className="dropdown-item dropdown-item-with-submenu"
                 onMouseEnter={() => setHoveredSubmenu('width')}
@@ -401,13 +391,11 @@ export default function NodeSidebar({
         )}
       </div>
 
-        {/* Actions Menu */}
         <div
           ref={actionsMenuRef}
           className="modern-menu-item"
           onMouseEnter={() => setHoveredMenu('actions')}
           onMouseLeave={(e) => {
-            // Don't close if clicking or moving to dropdown
             if (!isClickingAction && !e.currentTarget.querySelector('.modern-dropdown')?.contains(e.relatedTarget)) {
               setHoveredMenu(null);
             }
@@ -428,7 +416,6 @@ export default function NodeSidebar({
               }}
               onMouseEnter={() => setHoveredMenu('actions')}
               onMouseLeave={(e) => {
-                // Don't close if clicking or moving to menu button
                 if (!isClickingAction && !e.currentTarget.parentElement?.contains(e.relatedTarget)) {
                   setHoveredMenu(null);
                 }
@@ -471,7 +458,6 @@ export default function NodeSidebar({
                 }}
                 onClick={(e) => {
                   e.stopPropagation();
-                  // File input will trigger onChange
                 }}
               >
                 <span className="dropdown-item-icon">📂</span>
@@ -536,7 +522,6 @@ export default function NodeSidebar({
                   if (onShowWidgetSettings) {
                     onShowWidgetSettings();
                   }
-                  // Close dropdown after action
                   setTimeout(() => {
                     setIsClickingAction(false);
                     setHoveredMenu(null);

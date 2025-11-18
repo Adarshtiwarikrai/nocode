@@ -4,7 +4,6 @@ import './NodePropertiesPanel.css';
 
 const API_TYPES = ['GET', 'POST', 'PUT', 'DELETE'];
 
-// Component for Quick Reply message editor with local state
 const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, setNodes }) => {
   const [messageValue, setMessageValue] = useState(node.data.message || '');
   
@@ -31,7 +30,6 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
             const newValue = e.target.value;
             setMessageValue(newValue);
             updateNode({ message: newValue });
-            // Update child branch nodes when message changes
             if (onNodeUpdate) {
               setTimeout(() => {
                 const updatedNodes = nodes.map((n) => {
@@ -57,25 +55,20 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
             const newOptions = [...currentOptions, { text: '', value: '' }];
             const optionIndex = currentOptions.length;
             
-            // Update both options and children immediately, and auto-resize
             setNodes((nds) => {
               const updated = nds.map((n) => {
                 if (n.id === node.id) {
-                  // Calculate required height for new option count - immediate stable update
-                  // Use generous calculation that already includes buffers
                   const { requiredHeight } = calculateMinNodeSize({
                     handleCount: newOptions.length,
                     handleSpacingPercent: 12,
                     baseMinHeight: 80,
                   });
                   
-                  // The calculation already includes generous buffers, so we use it directly
-                  // This ensures instant, stable height without vibration
                   const finalHeight = requiredHeight;
                   
                   return {
                     ...n,
-                    height: finalHeight, // Immediate stable height
+                    height: finalHeight,
                     data: {
                       ...n.data,
                       options: newOptions,
@@ -94,7 +87,6 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
                 return n;
               });
               
-              // Sync to parent
               if (onNodeUpdate) {
                 setTimeout(() => {
                   onNodeUpdate(updated);
@@ -122,7 +114,6 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
                 newOptions[index].value = e.target.value;
                 const optionId = `option-${index}`;
                 
-                // Update both options and children immediately
                 setNodes((nds) => {
                   const updated = nds.map((n) => {
                     if (n.id === node.id) {
@@ -142,7 +133,6 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
                     return n;
                   });
                   
-                  // Sync to parent
                   if (onNodeUpdate) {
                     setTimeout(() => {
                       onNodeUpdate(updated);
@@ -158,25 +148,20 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
                 const currentOptions = node.data.options || [];
                 const newOptions = currentOptions.filter((_, i) => i !== index);
                 
-                // Update both options and children immediately, and auto-resize
                 setNodes((nds) => {
                   const updated = nds.map((n) => {
                     if (n.id === node.id) {
-                      // Calculate required height for new option count - immediate stable update
-                      // Use generous calculation that already includes buffers
                       const { requiredHeight } = calculateMinNodeSize({
                         handleCount: newOptions.length,
                         handleSpacingPercent: 12,
                         baseMinHeight: 80,
                       });
                       
-                      // The calculation already includes generous buffers, so we use it directly
-                      // This ensures instant, stable height without vibration
                       const finalHeight = requiredHeight;
                       
                       return {
                         ...n,
-                        height: finalHeight, // Immediate stable height
+                        height: finalHeight,
                         data: {
                           ...n.data,
                           options: newOptions,
@@ -187,7 +172,6 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
                     return n;
                   });
                   
-                  // Sync to parent
                   if (onNodeUpdate) {
                     setTimeout(() => {
                       onNodeUpdate(updated);
@@ -208,7 +192,6 @@ const QuickReplyMessageEditor = memo(({ node, updateNode, nodes, onNodeUpdate, s
 
 QuickReplyMessageEditor.displayName = 'QuickReplyMessageEditor';
 
-// Component for API body editor with local state
 const ApiBodyEditor = memo(({ node, updateNode }) => {
   const [bodyValue, setBodyValue] = useState(node.data.body || '');
   
@@ -252,7 +235,6 @@ const NodePropertiesPanel = memo(({ node, nodes, setNodes, onClose, onNodeUpdate
           : n
       )
     );
-    // Sync to parent after property update (heavily debounced to prevent loops)
     if (onNodeUpdate) {
       if (updateTimeoutRef.current) {
         clearTimeout(updateTimeoutRef.current);

@@ -10,7 +10,6 @@ export default function StraightEdge({
   markerEnd,
   data,
 }) {
-  // Calculate straight path manually - simple line from source to target
   const edgePath = `M ${sourceX},${sourceY} L ${targetX},${targetY}`;
 
   const isLoop = data?.isLoop || false;

@@ -100,7 +100,6 @@
   border-color: #059669;
 }
 
-/* Node type color variations */
 .base-node[style*="border-top-color: rgb(33, 150, 243)"] .node-header {
   background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
 }
@@ -117,7 +116,6 @@
   background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
 }
 
-/* Dark mode support */
 .dark-mode .base-node {
   background: #1f2937;
   color: #fff;

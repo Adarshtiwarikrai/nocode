@@ -26,7 +26,6 @@ import Tutorial from './flow/tutorial/Tutorial';
 import FlowCanvasInner from './flow/FlowCanvas';
 import './FlowBuilder.css';
 
-// Convert old node format to React Flow format
 const convertToReactFlowNode = (oldNode) => {
   return {
     id: oldNode.id,
@@ -51,7 +50,6 @@ const convertToReactFlowNode = (oldNode) => {
   };
 };
 
-// Convert React Flow node to old format for code generation
 const convertFromReactFlowNode = (rfNode) => {
   return {
     id: rfNode.id,
@@ -72,14 +70,12 @@ const convertFromReactFlowNode = (rfNode) => {
   };
 };
 
-// Convert old connection format to React Flow edge format
 const convertToReactFlowEdge = (oldConn, nodes) => {
   const sourceNode = nodes.find(n => n.id === oldConn.from);
   const targetNode = nodes.find(n => n.id === oldConn.to);
   
   if (!sourceNode || !targetNode) return null;
 
-  // Ensure edge has a unique ID - generate one if not present
   const edgeId = oldConn.id || `edge-${oldConn.from}-${oldConn.branch || 'default'}-${oldConn.to}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
 
   return {
@@ -93,29 +89,27 @@ const convertToReactFlowEdge = (oldConn, nodes) => {
       branch: oldConn.branch || null,
       isLoop: oldConn.isLoop || false,
       loopIterations: oldConn.loopIterations || 5,
-      color: oldConn.color || '#666', // Preserve edge color
-      width: oldConn.width || 2, // Preserve edge width
+      color: oldConn.color || '#666',
+      width: oldConn.width || 2,
     },
   };
 };
 
-// Convert React Flow edge to old format
 const convertFromReactFlowEdge = (rfEdge) => {
   return {
     id: rfEdge.id,
     from: rfEdge.source,
     to: rfEdge.target,
-    branch: rfEdge.sourceHandle || null, // Preserve sourceHandle as branch (e.g., "option-0", "option-1")
-    sourceHandle: rfEdge.sourceHandle || null, // Also preserve sourceHandle directly for code generator
+    branch: rfEdge.sourceHandle || null,
+    sourceHandle: rfEdge.sourceHandle || null,
     isLoop: rfEdge.data?.isLoop || false,
     loopIterations: rfEdge.data?.loopIterations || 5,
-    color: rfEdge.data?.color || '#666', // Preserve edge color
-    width: rfEdge.data?.width || 2, // Preserve edge width
+    color: rfEdge.data?.color || '#666',
+    width: rfEdge.data?.width || 2,
   };
 };
 
 export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialNodes, connections: initialConnections, setConnections: setInitialConnections }) {
-  // Convert initial nodes and edges to React Flow format (only on mount - use ref to prevent re-initialization)
   const hasInitializedRef = useRef(false);
   const initialReactFlowNodesRef = useRef(null);
   const initialReactFlowEdgesRef = useRef(null);
@@ -128,21 +122,15 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     hasInitializedRef.current = true;
   }
 
-  // Initialize React Flow state (only once on mount - never re-initialize)
   const [nodes, setNodes, onNodesChangeBase] = useNodesState(initialReactFlowNodesRef.current);
   
-  // Custom onNodesChange that enforces minimum sizes on resize
   const onNodesChange = useCallback((changes) => {
-    // Apply changes first
     onNodesChangeBase(changes);
     
-    // Always enforce minimum sizes on every change (to catch all resize attempts)
-    // This ensures nodes can't be resized below minimum
     requestAnimationFrame(() => {
         setNodes((nds) => {
           let needsUpdate = false;
           const updated = nds.map((node) => {
-            // Quick Reply Node (legacy) or Container Node with Quick Reply
             if (node.type === 'quickreply' || (node.type === 'container' && node.data.message !== undefined)) {
               const options = node.data.options || [];
               const { minHeight, minWidth } = calculateMinNodeSize({
@@ -163,7 +151,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
               }
             }
             
-            // Condition Node
             if (node.type === 'condition') {
               const ifCondition = node.data.ifCondition;
               const elseIfConditions = node.data.elseIfConditions || [];
@@ -199,9 +186,9 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
   const [selectedNode, setSelectedNode] = useState(null);
   const [selectedEdge, setSelectedEdge] = useState(null);
   const [darkMode, setDarkMode] = useState(false);
-  const [edgeType, setEdgeType] = useState('smooth'); // 'smooth', 'straight', or 'step'
-  const [edgeColor, setEdgeColor] = useState('#666'); // Default edge color
-  const [edgeWidth, setEdgeWidth] = useState(2); // Default edge width
+  const [edgeType, setEdgeType] = useState('smooth');
+  const [edgeColor, setEdgeColor] = useState('#666');
+  const [edgeWidth, setEdgeWidth] = useState(2);
   const [showPropertiesPanel, setShowPropertiesPanel] = useState(false);
   const [showWidgetSettings, setShowWidgetSettings] = useState(false);
   const [widgetSettings, setWidgetSettings] = useState({
@@ -226,7 +213,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     textSize: 14,
   });
 
-  // Modal states
   const [showTextModal, setShowTextModal] = useState(false);
   const [textConfig, setTextConfig] = useState({ text: '', label: 'Text Node' });
   const [showApiModal, setShowApiModal] = useState(false);
@@ -248,12 +234,9 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
   const isSyncingRef = useRef(false);
   const syncTimeoutRef = useRef(null);
 
-  // Sync to parent helper - ONLY called explicitly on user actions
-  // Uses refs to access current nodes/edges without causing re-renders
   const nodesRef = useRef(nodes);
   const edgesRef = useRef(edges);
   
-  // Update refs when nodes/edges change (this doesn't cause re-renders)
   useEffect(() => {
     nodesRef.current = nodes;
   }, [nodes]);
@@ -262,19 +245,16 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     edgesRef.current = edges;
   }, [edges]);
 
-  // Auto-resize nodes when options/conditions change
   const prevNodesDataRef = useRef(new Map());
   useEffect(() => {
     setNodes((nds) => {
       let updated = false;
       const updatedNodes = nds.map((node) => {
-        // Quick Reply Node
         if (node.type === 'quickreply') {
           const options = node.data.options || [];
           const optionsKey = JSON.stringify(options.map(o => o.text || ''));
           const prevKey = prevNodesDataRef.current.get(node.id);
           
-          // Only update if options actually changed
           if (prevKey !== optionsKey) {
             prevNodesDataRef.current.set(node.id, optionsKey);
             
@@ -292,7 +272,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
           }
         }
         
-        // Condition Node
         if (node.type === 'condition') {
           const ifCondition = node.data.ifCondition;
           const elseIfConditions = node.data.elseIfConditions || [];
@@ -301,7 +280,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
           const conditionKey = `${ifCondition ? '1' : '0'}-${elseIfConditions.length}-${elseNode ? '1' : '0'}`;
           const prevKey = prevNodesDataRef.current.get(node.id);
           
-          // Only update if conditions actually changed
           if (prevKey !== conditionKey) {
             prevNodesDataRef.current.set(node.id, conditionKey);
             
@@ -326,7 +304,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     });
   }, [nodes, setNodes]);
 
-  // Update nodes to highlight edge source
   const nodesWithEdgeSource = useMemo(() => {
     if (!isEdgeMode || !edgeSourceNode) {
       return nodes;
@@ -340,25 +317,19 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     }));
   }, [nodes, isEdgeMode, edgeSourceNode]);
 
-  // Sync function - ONLY syncs on explicit user actions, NEVER automatically
-  // This is the ONLY place that updates parent state - all other updates are local to React Flow
   const syncToParent = useCallback((nodesToSync, edgesToSync) => {
-    // CRITICAL: Prevent recursive syncs - this is the main guard
     if (isSyncingRef.current) {
-      console.warn('Sync blocked - already syncing');
       return;
     }
     
-    // Clear any pending sync
     if (syncTimeoutRef.current) {
       clearTimeout(syncTimeoutRef.current);
     }
     
-    // Use requestAnimationFrame to ensure we're not in a render cycle
     syncTimeoutRef.current = setTimeout(() => {
       requestAnimationFrame(() => {
         if (isSyncingRef.current) {
-          return; // Double check
+          return;
         }
         
         isSyncingRef.current = true;
@@ -366,31 +337,25 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
           const oldNodes = (nodesToSync || nodesRef.current).map(convertFromReactFlowNode);
           const oldEdges = (edgesToSync || edgesRef.current).map(convertFromReactFlowEdge);
           
-          // Use functional updates to avoid dependency issues
           setInitialNodes(() => oldNodes);
           setInitialConnections(() => oldEdges);
         } catch (error) {
-          console.error('Sync error:', error);
+          // Sync error
         } finally {
-          // Reset flag after a much longer delay
           setTimeout(() => {
             isSyncingRef.current = false;
           }, 2000);
         }
       });
-    }, 1000); // Very long debounce
+    }, 1000);
   }, [setInitialNodes, setInitialConnections]);
 
-  // Handle node selection
   const onNodeClick = useCallback((event, node) => {
     if (isEdgeMode) {
-      // Edge creation mode: first click selects source, second click creates edge
       if (!edgeSourceNode) {
-        // First click - select source node
         setEdgeSourceNode(node);
         setSelectedNode(node);
       } else if (edgeSourceNode.id !== node.id) {
-        // Second click on different node - create edge
         const newEdge = {
           source: edgeSourceNode.id,
           target: node.id,
@@ -405,12 +370,10 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
           },
         };
 
-        // Generate unique edge ID
         const edgeId = `edge-${newEdge.source}-${newEdge.sourceHandle || 'default'}-${newEdge.target}-${newEdge.targetHandle || 'default'}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
         newEdge.id = edgeId;
 
         setEdges((eds) => {
-          // Check for duplicates
           const isDuplicate = eds.some((edge) => 
             edge.source === newEdge.source &&
             edge.target === newEdge.target &&
@@ -429,32 +392,26 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
           return newEdges;
         });
 
-        // Reset edge mode
         setEdgeSourceNode(null);
         setIsEdgeMode(false);
         setSelectedNode(node);
       } else {
-        // Clicked same node - reset
         setEdgeSourceNode(null);
       }
     } else {
-      // Normal mode - just select node
       setSelectedNode(node);
       setSelectedEdge(null);
       setShowPropertiesPanel(true);
     }
   }, [isEdgeMode, edgeSourceNode, edgeType, edgeColor, edgeWidth, setEdges, syncToParent]);
 
-  // Handle edge selection
   const onEdgeClick = useCallback((event, edge) => {
     setSelectedEdge(edge);
     setSelectedNode(null);
   }, []);
 
-  // Handle pane click (deselect)
   const onPaneClick = useCallback(() => {
     if (isEdgeMode) {
-      // In edge mode, clicking pane resets source selection
       setEdgeSourceNode(null);
     } else {
       setSelectedNode(null);
@@ -463,14 +420,11 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     }
   }, [isEdgeMode]);
   
-  // Toggle edge creation mode
   const handleToggleEdgeMode = useCallback(() => {
     if (isEdgeMode) {
-      // Exit edge mode
       setIsEdgeMode(false);
       setEdgeSourceNode(null);
     } else {
-      // Enter edge mode
       setIsEdgeMode(true);
       setEdgeSourceNode(null);
       setSelectedNode(null);
@@ -479,34 +433,24 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     }
   }, [isEdgeMode]);
 
-  // Handle connection creation - allows multiple connections from one handle
-  // Each handle can connect to multiple targets, and each handle is independent
   const onConnect = useCallback((params) => {
     setEdges((eds) => {
-      // Preserve the sourceHandle ID - this is critical for multiple connections
-      // Each option handle has a unique ID like "option-0", "option-1", etc.
-      
-      // Generate a unique edge ID that includes source, target, and handles
-      // This ensures uniqueness even when multiple connections are made quickly
       const edgeId = `edge-${params.source}-${params.sourceHandle || 'default'}-${params.target}-${params.targetHandle || 'default'}-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
       
       const newEdge = {
         ...params,
-        id: edgeId, // Ensure unique ID for React key prop
-        sourceHandle: params.sourceHandle || null, // Preserve the handle ID
-        targetHandle: params.targetHandle || null, // Preserve target handle too
-        type: edgeType, // Use selected edge type
+        id: edgeId,
+        sourceHandle: params.sourceHandle || null,
+        targetHandle: params.targetHandle || null,
+        type: edgeType,
         data: {
           branch: params.sourceHandle || null,
           isLoop: false,
-          color: edgeColor, // Use selected edge color
-          width: edgeWidth, // Use selected edge width
+          color: edgeColor,
+          width: edgeWidth,
         },
       };
 
-      // Check if this exact connection already exists
-      // We allow multiple connections from the same source handle to different targets
-      // But prevent exact duplicates (same source, target, and handles)
       const isDuplicate = eds.some((edge) => 
         edge.source === newEdge.source &&
         edge.target === newEdge.target &&
@@ -515,13 +459,11 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
       );
 
       if (isDuplicate) {
-        return eds; // Don't add duplicate
+        return eds;
       }
 
-      // Add the new edge
       const newEdges = [...eds, newEdge];
       
-      // Sync after connection is created (with longer delay)
       setTimeout(() => {
         syncToParent(null, newEdges);
       }, 600);
@@ -529,24 +471,19 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     });
   }, [setEdges, syncToParent, edgeType, edgeColor, edgeWidth]);
 
-  // Handle node deletion - also deletes child nodes
   const handleDeleteNode = useCallback((nodeId) => {
     let finalNodes, finalEdges;
     setNodes((nds) => {
-      // Find the node to delete
       const nodeToDelete = nds.find(n => n.id === nodeId);
       
-      // If it's a container, also delete its children
       const childIds = nodeToDelete?.parentId === nodeId 
         ? nds.filter(n => n.parentId === nodeId).map(n => n.id)
         : [];
       
-      // Delete the node and all its children
       finalNodes = nds.filter((n) => n.id !== nodeId && !childIds.includes(n.id));
       return finalNodes;
     });
     setEdges((eds) => {
-      // Delete edges connected to the node or its children
       const nodeToDelete = nodes.find(n => n.id === nodeId);
       const childIds = nodeToDelete?.parentId === nodeId 
         ? nodes.filter(n => n.parentId === nodeId).map(n => n.id)
@@ -557,7 +494,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
       );
       return finalEdges;
     });
-    // Sync once after both updates complete
     setTimeout(() => {
       syncToParent(finalNodes, finalEdges);
     }, 600);
@@ -567,7 +503,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     }
   }, [selectedNode, setNodes, setEdges, syncToParent, nodes]);
 
-  // Handle edge deletion
   const handleDeleteEdge = useCallback((edgeId) => {
     setEdges((eds) => {
       const newEdges = eds.filter((e) => e.id !== edgeId);
@@ -579,7 +514,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     }
   }, [selectedEdge, setEdges, syncToParent]);
 
-  // Add new node
   const handleAddNode = useCallback((nodeType) => {
     const getNodeConfig = (type) => {
       const baseConfig = {
@@ -619,7 +553,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
           setShowInputModal(true);
           return null;
         case 'quickreply':
-          // Quick reply now uses container + branch nodes, so we create it directly
           const quickReplyId = `node-quickreply-${Date.now()}`;
           const qrBaseX = Math.random() * 400 + 100;
           const qrBaseY = Math.random() * 300 + 100;
@@ -665,14 +598,12 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     if (newNode) {
       setNodes((nds) => {
         const updated = [...nds, newNode];
-        // Sync after node is added
         setTimeout(() => syncToParent(updated, null), 600);
         return updated;
       });
     }
   }, [setNodes, syncToParent]);
 
-  // Save text node from modal
   const handleSaveTextNode = useCallback(() => {
     const newNode = {
       id: `node-text-${Date.now()}`,
@@ -697,7 +628,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     setTextConfig({ text: '', label: 'Text Node' });
   }, [textConfig, setNodes, syncToParent]);
 
-  // Save API node from modal
   const handleSaveApiNode = useCallback(() => {
         const newNode = {
       id: `node-api-${Date.now()}`,
@@ -724,13 +654,11 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     setApiConfig({ method: 'GET', url: '', parameters: [] });
   }, [apiConfig, setNodes, syncToParent]);
 
-  // Save condition node from modal - creates container + branch nodes
   const handleSaveCondition = useCallback(() => {
     const containerId = `node-condition-${Date.now()}`;
     const baseX = Math.random() * 400 + 100;
     const baseY = Math.random() * 300 + 100;
     
-    // Create container node
     const containerNode = {
       id: containerId,
       type: 'container',
@@ -748,11 +676,9 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
       resizable: true,
     };
 
-    // Create branch nodes as children
     const branchNodes = [];
     let branchY = 20;
     
-    // IF branch
     if (conditionConfig.ifCondition) {
       branchNodes.push({
         id: `${containerId}-if`,
@@ -776,7 +702,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
       });
     }
     
-    // ELSE IF branches
     (conditionConfig.elseIfConditions || []).forEach((elseIf, index) => {
       branchNodes.push({
         id: `${containerId}-elseif-${index}`,
@@ -800,7 +725,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
       });
     });
     
-    // ELSE branch
     if (conditionConfig.elseNode) {
       branchNodes.push({
         id: `${containerId}-else`,
@@ -832,7 +756,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     setConditionConfig({ ifCondition: '', ifNode: null, elseIfConditions: [], elseNode: null });
   }, [conditionConfig, setNodes, syncToParent]);
 
-  // Save input node from modal
   const handleSaveInputNode = useCallback(() => {
         const newNode = {
       id: `node-input-${Date.now()}`,
@@ -858,7 +781,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     setInputConfig({ variableName: '', prompt: '', label: 'User Input' });
   }, [inputConfig, setNodes, syncToParent]);
 
-  // Export JSON
   const handleExportJSON = useCallback(() => {
               const diagram = {
       nodes: nodes.map(convertFromReactFlowNode),
@@ -876,7 +798,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
               URL.revokeObjectURL(url);
   }, [nodes, edges]);
 
-  // Import JSON
   const handleImportJSON = useCallback((event) => {
     const file = event.target.files[0];
                 if (file) {
@@ -904,7 +825,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     event.target.value = '';
   }, [setNodes, setEdges]);
 
-  // Export Script
   const handleExportScript = useCallback(() => {
               const diagram = {
       nodes: nodes.map(convertFromReactFlowNode),
@@ -914,7 +834,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
               downloadAsScript(widgetScript, 'flow-diagram.js');
   }, [nodes, edges, widgetSettings]);
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.key === 'Delete' || e.key === 'Backspace') && selectedNode && !e.target.matches('input, textarea, select')) {
@@ -930,7 +849,7 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedNode, handleDeleteNode, flowControls]);
             
-            return (
+    return (
     <div className="flow-builder">
       <FlowToolbar
         onAddNode={handleAddNode}
@@ -991,7 +910,6 @@ export default function FlowBuilder({ nodes: initialNodes, setNodes: setInitialN
             darkMode={darkMode}
             edgeType={edgeType}
             onDropNode={(nodeType, position) => {
-              // Handle node drop from sidebar
               const getNodeConfig = (type) => {
                 const baseConfig = {
                   id: `node-${type}-${Date.now()}`,

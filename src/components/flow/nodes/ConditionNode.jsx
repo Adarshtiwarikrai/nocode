@@ -8,21 +8,18 @@ const ConditionNode = memo(({ data, selected, width, height, id }) => {
   const { ifCondition, elseIfConditions = [], elseNode } = data;
   const hasConnections = data.connections || {};
   
-  // Calculate total handle count
   const handleCount = (ifCondition ? 1 : 0) + elseIfConditions.length + (elseNode ? 1 : 0);
   
-  // Calculate required size based on handle count
   const { minWidth, minHeight } = useMemo(() => 
     calculateMinNodeSize({
       handleCount: handleCount,
-      handleSpacingPercent: 15, // Condition uses 15% spacing between handles
+      handleSpacingPercent: 15,
       baseMinWidth: 180,
       baseMinHeight: 100,
     }), 
     [handleCount]
   );
   
-  // Build handle list with positions
   const allHandles = [];
   if (ifCondition) {
     allHandles.push({ id: 'if', label: 'IF', position: 30 });
@@ -65,7 +62,6 @@ const ConditionNode = memo(({ data, selected, width, height, id }) => {
       />
 
       <div className="condition-content">
-        {/* IF Branch */}
         {ifCondition && (
           <div className="condition-branch">
             <span className="branch-label">IF:</span>
@@ -74,7 +70,6 @@ const ConditionNode = memo(({ data, selected, width, height, id }) => {
           </div>
         )}
 
-        {/* ELSE IF Branches */}
         {elseIfConditions.map((elseIf, index) => (
           <div key={index} className="condition-branch">
             <span className="branch-label">ELSE IF {index + 1}:</span>
@@ -83,7 +78,6 @@ const ConditionNode = memo(({ data, selected, width, height, id }) => {
           </div>
         ))}
 
-        {/* ELSE Branch */}
         {elseNode && (
           <div className="condition-branch">
             <span className="branch-label">ELSE:</span>
@@ -93,7 +87,6 @@ const ConditionNode = memo(({ data, selected, width, height, id }) => {
         )}
       </div>
 
-      {/* All Handles */}
       {allHandles.map((handle) => (
         <Handle
           key={handle.id}

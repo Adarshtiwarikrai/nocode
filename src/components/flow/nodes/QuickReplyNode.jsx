@@ -7,11 +7,10 @@ const QuickReplyNode = memo(({ data, selected, width, height, id }) => {
   const { message, options = [] } = data;
   const hasConnections = data.connections || {};
   
-  // Calculate required size based on handle count
   const { minWidth, minHeight } = useMemo(() => 
     calculateMinNodeSize({
       handleCount: options.length,
-      handleSpacingPercent: 12, // QuickReply uses 12% spacing between handles
+      handleSpacingPercent: 12,
       baseMinWidth: 150,
       baseMinHeight: 80,
     }), 
@@ -59,7 +58,6 @@ const QuickReplyNode = memo(({ data, selected, width, height, id }) => {
         ))}
       </div>
 
-      {/* All Option Handles */}
       {options.map((_, index) => (
         <Handle
           key={`option-${index}`}

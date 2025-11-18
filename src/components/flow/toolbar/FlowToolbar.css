@@ -160,7 +160,6 @@
   overflow: hidden;
 }
 
-/* Default button styling */
 .flow-toolbar.dark-mode .toolbar-btn:not(.export-btn):not(.import-btn):not(.export-script-btn):not(.widget-settings-btn) {
   background: linear-gradient(135deg, #334155 0%, #475569 100%);
   border: 1px solid #475569;
@@ -189,7 +188,6 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-/* Export JSON Button - Modern Teal/Emerald */
 .export-btn {
   background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
   border: none;
@@ -203,7 +201,6 @@
   transform: translateY(-1px);
 }
 
-/* Import JSON Button - Modern Sky Blue */
 .import-btn {
   background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
   border: none;
@@ -219,7 +216,6 @@
   transform: translateY(-1px);
 }
 
-/* Export Script Button - Modern Indigo/Violet */
 .export-script-btn {
   background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
   border: none;
@@ -233,7 +229,6 @@
   transform: translateY(-1px);
 }
 
-/* Widget Settings Button */
 .widget-settings-btn {
   background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
   border: none;

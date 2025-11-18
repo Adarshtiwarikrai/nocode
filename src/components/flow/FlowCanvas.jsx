@@ -26,7 +26,6 @@ export function useFlowControls() {
   };
 }
 
-// Inner component that has access to React Flow context
 const FlowCanvasInner = memo(function FlowCanvasInner({
   nodes,
   edges,
@@ -73,7 +72,7 @@ const FlowCanvasInner = memo(function FlowCanvasInner({
         onDropNode(data.id, position);
       }
     } catch (error) {
-      console.error('Error parsing drop data:', error);
+      // Drop error
     }
   }, [onDropNode, reactFlowInstance]);
 
@@ -103,7 +102,6 @@ const FlowCanvasInner = memo(function FlowCanvasInner({
       onConnectStart={undefined}
       onConnectEnd={undefined}
       isValidConnection={(connection) => {
-        // Allow all connections - we handle duplicates in onConnect
         return true;
       }}
     >

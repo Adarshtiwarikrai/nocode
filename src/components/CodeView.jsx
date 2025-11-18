@@ -82,7 +82,6 @@ export default function CodeView({ nodes, connections }) {
     .then(context => console.log(context));
 </script>
 
-// As a module:
 import { executeFlow } from './flow-script.js';
 await executeFlow({ userInput: 'Hello' });`}
           </pre>

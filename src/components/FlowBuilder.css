@@ -22,7 +22,6 @@
   background: #0f172a;
 }
 
-/* React Flow overrides */
 .react-flow__node {
   cursor: move;
 }
@@ -69,7 +68,6 @@
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
 }
 
-/* Dark mode for React Flow */
 .dark-mode .react-flow {
   background: #0f172a;
 }
@@ -117,7 +115,6 @@
   }
 }
 
-/* Preview content styles */
 .node-preview-content {
   display: flex;
   flex-direction: column;

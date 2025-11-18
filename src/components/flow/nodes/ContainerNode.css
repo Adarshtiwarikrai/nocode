@@ -76,13 +76,12 @@
   flex-direction: column;
   gap: 10px;
   border-radius: 0 0 12px 12px;
-  pointer-events: none; /* Allow clicks to pass through to handles */
+  pointer-events: none;
 }
 
-/* Quick Reply specific styles */
 .quickreply-container .container-content {
   padding: 12px;
-  padding-bottom: 24px; /* Extra bottom padding to ensure last option doesn't go outside */
+  padding-bottom: 24px;
   gap: 12px;
   overflow: visible;
 }
@@ -91,7 +90,7 @@
   overflow: visible !important;
   max-height: none !important;
   flex: 1 1 auto;
-  margin-bottom: 8px; /* Extra margin after last option */
+  margin-bottom: 8px;
 }
 
 .container-message-area {
@@ -102,7 +101,7 @@
   min-height: 55px;
   flex-shrink: 0;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  pointer-events: auto; /* Re-enable pointer events for message area */
+  pointer-events: auto;
 }
 
 .message-preview {
@@ -119,7 +118,7 @@
   flex: 1;
   overflow: visible;
   max-height: none;
-  pointer-events: auto; /* Re-enable pointer events for scrolling */
+  pointer-events: auto;
 }
 
 .container-child-item {
@@ -133,7 +132,7 @@
   display: flex;
   align-items: center;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  pointer-events: auto; /* Re-enable pointer events for child items */
+  pointer-events: auto;
 }
 
 .container-child-item:hover {
@@ -174,8 +173,8 @@
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   flex-shrink: 0;
   margin-top: auto;
-  margin-bottom: 4px; /* Extra margin to ensure space after add options button */
-  pointer-events: auto; /* Re-enable pointer events for add options */
+  margin-bottom: 4px;
+  pointer-events: auto;
 }
 
 .container-add-options:hover {
@@ -191,7 +190,6 @@
   font-weight: 500;
 }
 
-/* Dark mode support */
 .dark-mode .container-node {
   background: #1f2937;
   color: #fff;
@@ -231,7 +229,6 @@
   color: #9ca3af;
 }
 
-/* Connection handles on right edge */
 .container-option-handle {
   width: 14px;
   height: 14px;
@@ -239,11 +236,11 @@
   border: 3px solid #3b82f6;
   border-radius: 50%;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 1000 !important; /* Ensure handles are above everything */
+  z-index: 1000 !important;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  pointer-events: auto !important; /* Ensure handles are clickable */
-  cursor: crosshair; /* Show connection cursor */
-  position: absolute; /* Ensure proper positioning */
+  pointer-events: auto !important;
+  cursor: crosshair;
+  position: absolute;
 }
 
 .container-option-handle:hover {
