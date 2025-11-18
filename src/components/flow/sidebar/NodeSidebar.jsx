@@ -47,9 +47,9 @@ export default function NodeSidebar({
   const [searchQuery, setSearchQuery] = useState('');
   const [hoveredMenu, setHoveredMenu] = useState(null);
   const [hoveredSubmenu, setHoveredSubmenu] = useState(null);
-  const [dropdownPosition, setDropdownPosition] = useState({ left: 0, top: 0 });
-  const [submenuPosition, setSubmenuPosition] = useState({ left: 0, top: 0 });
+  const [clickedSubmenu, setClickedSubmenu] = useState(null);
   const [isClickingAction, setIsClickingAction] = useState(false);
+  const [clickedMenu, setClickedMenu] = useState(null);
   const [expandedCategories, setExpandedCategories] = useState({
     'Input/Output': true,
     'Actions': true,
@@ -60,40 +60,6 @@ export default function NodeSidebar({
   const edgesMenuRef = useRef(null);
   const actionsMenuRef = useRef(null);
   
-  useEffect(() => {
-    if (hoveredMenu === 'nodes' && nodesMenuRef.current) {
-      const rect = nodesMenuRef.current.getBoundingClientRect();
-      setDropdownPosition({
-        left: rect.right + 8,
-        top: rect.top,
-      });
-    } else if (hoveredMenu === 'edges' && edgesMenuRef.current) {
-      const rect = edgesMenuRef.current.getBoundingClientRect();
-      setDropdownPosition({
-        left: rect.right + 8,
-        top: rect.top,
-      });
-    } else if (hoveredMenu === 'actions' && actionsMenuRef.current) {
-      const rect = actionsMenuRef.current.getBoundingClientRect();
-      setDropdownPosition({
-        left: rect.right + 8,
-        top: rect.top,
-      });
-    }
-  }, [hoveredMenu]);
-  
-  useEffect(() => {
-    if (hoveredSubmenu && edgesMenuRef.current) {
-      const rect = edgesMenuRef.current.getBoundingClientRect();
-      const submenuTop = hoveredSubmenu === 'type' ? rect.top : 
-                        hoveredSubmenu === 'color' ? rect.top + 50 : 
-                        rect.top + 100;
-      setSubmenuPosition({
-        left: rect.right + 296,
-        top: submenuTop,
-      });
-    }
-  }, [hoveredSubmenu]);
 
   const filteredCategories = useMemo(() => {
     if (!searchQuery.trim()) {
@@ -129,20 +95,29 @@ export default function NodeSidebar({
     e.dataTransfer.setData('application/json', JSON.stringify({ id: nodeType }));
   };
 
+  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (nodesMenuRef.current && !nodesMenuRef.current.contains(event.target)) {
-        setHoveredMenu(null);
-      }
-      if (edgesMenuRef.current && !edgesMenuRef.current.contains(event.target)) {
-        setHoveredMenu(null);
-        setHoveredSubmenu(null);
+      if (clickedMenu) {
+        const menuRef = clickedMenu === 'nodes' ? nodesMenuRef : 
+                       clickedMenu === 'edges' ? edgesMenuRef : 
+                       actionsMenuRef;
+        if (menuRef.current && !menuRef.current.contains(event.target)) {
+          setClickedMenu(null);
+          setHoveredMenu(null);
+          if (clickedMenu === 'edges') {
+            setHoveredSubmenu(null);
+            setClickedSubmenu(null);
+          }
+        }
       }
     };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    
+    if (clickedMenu) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [clickedMenu]);
 
   return (
     <div className={`node-sidebar ${darkMode ? 'dark-mode' : ''}`}>
@@ -170,22 +145,42 @@ export default function NodeSidebar({
         <div
           ref={nodesMenuRef}
           className="modern-menu-item"
-          onMouseEnter={() => setHoveredMenu('nodes')}
-          onMouseLeave={() => setHoveredMenu(null)}
         >
-          <button className="modern-menu-button">
+            <button
+            className="modern-menu-button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const newMenu = clickedMenu === 'nodes' ? null : 'nodes';
+              setHoveredMenu(newMenu);
+              setClickedMenu(newMenu === 'nodes' ? 'nodes' : null);
+            }}
+            onMouseEnter={() => {
+              if (!clickedMenu || clickedMenu === 'nodes') {
+                setHoveredMenu('nodes');
+              }
+            }}
+            onMouseLeave={() => {
+              // Only close on mouse leave if not clicked
+              if (clickedMenu !== 'nodes') {
+                setHoveredMenu(null);
+              }
+            }}
+          >
             <span className="menu-icon">📦</span>
             <span className="menu-label">Nodes</span>
             <span className="menu-arrow">▶</span>
             </button>
 
-          {hoveredMenu === 'nodes' && (
+          {(hoveredMenu === 'nodes' || clickedMenu === 'nodes') && (
             <div 
               className="modern-dropdown"
-              style={{
-                left: `${dropdownPosition.left}px`,
-                top: `${dropdownPosition.top}px`,
+              onMouseEnter={() => setHoveredMenu('nodes')}
+              onMouseLeave={() => {
+                if (clickedMenu !== 'nodes') {
+                  setHoveredMenu(null);
+                }
               }}
+              onClick={(e) => e.stopPropagation()}
             >
               {Object.keys(filteredCategories).map(category => (
                 <div key={category} className="dropdown-section">
@@ -217,30 +212,69 @@ export default function NodeSidebar({
         <div
           ref={edgesMenuRef}
           className="modern-menu-item"
-          onMouseEnter={() => setHoveredMenu('edges')}
-          onMouseLeave={() => {
-            setHoveredMenu(null);
-            setHoveredSubmenu(null);
-          }}
         >
-          <button className="modern-menu-button">
+          <button 
+            className="modern-menu-button"
+              onClick={(e) => {
+                e.stopPropagation();
+                const newMenu = clickedMenu === 'edges' ? null : 'edges';
+                setHoveredMenu(newMenu);
+                setClickedMenu(newMenu === 'edges' ? 'edges' : null);
+                if (newMenu !== 'edges') {
+                  setHoveredSubmenu(null);
+                  setClickedSubmenu(null);
+                }
+              }}
+            onMouseEnter={() => {
+              if (!clickedMenu || clickedMenu === 'edges') {
+                setHoveredMenu('edges');
+              }
+            }}
+            onMouseLeave={() => {
+              // Only close on mouse leave if not clicked
+              if (clickedMenu !== 'edges') {
+                setHoveredMenu(null);
+                setHoveredSubmenu(null);
+                setClickedSubmenu(null);
+              }
+            }}
+          >
             <span className="menu-icon">🔗</span>
             <span className="menu-label">Edges</span>
             <span className="menu-arrow">▶</span>
           </button>
           
-          {hoveredMenu === 'edges' && (
+          {(hoveredMenu === 'edges' || clickedMenu === 'edges') && (
             <div 
               className="modern-dropdown"
-              style={{
-                left: `${dropdownPosition.left}px`,
-                top: `${dropdownPosition.top}px`,
+              onMouseEnter={() => setHoveredMenu('edges')}
+              onMouseLeave={() => {
+                if (clickedMenu !== 'edges') {
+                  setHoveredMenu(null);
+                  setHoveredSubmenu(null);
+                  setClickedSubmenu(null);
+                }
               }}
+              onClick={(e) => e.stopPropagation()}
             >
               <div
                 className="dropdown-item dropdown-item-with-submenu"
-                onMouseEnter={() => setHoveredSubmenu('type')}
-                onMouseLeave={() => setHoveredSubmenu(null)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const newSubmenu = clickedSubmenu === 'type' ? null : 'type';
+                  setClickedSubmenu(newSubmenu);
+                  setHoveredSubmenu(newSubmenu);
+                }}
+                onMouseEnter={() => {
+                  if (!clickedSubmenu || clickedSubmenu === 'type') {
+                    setHoveredSubmenu('type');
+                  }
+                }}
+                onMouseLeave={() => {
+                  if (clickedSubmenu !== 'type') {
+                    setHoveredSubmenu(null);
+                  }
+                }}
               >
                 <div className="dropdown-item-content">
                   <span className="dropdown-item-icon">📐</span>
@@ -249,13 +283,16 @@ export default function NodeSidebar({
                 </div>
                 <span className="submenu-arrow">▶</span>
                 
-                {hoveredSubmenu === 'type' && (
+                {(hoveredSubmenu === 'type' || clickedSubmenu === 'type') && (
                   <div 
                     className="modern-submenu"
-                    style={{
-                      left: `${submenuPosition.left}px`,
-                      top: `${submenuPosition.top}px`,
+                    onMouseEnter={() => setHoveredSubmenu('type')}
+                    onMouseLeave={() => {
+                      if (clickedSubmenu !== 'type') {
+                        setHoveredSubmenu(null);
+                      }
                     }}
+                    onClick={(e) => e.stopPropagation()}
                   >
                     {EDGE_TYPES.map(type => (
                       <button
@@ -275,8 +312,22 @@ export default function NodeSidebar({
 
               <div
                 className="dropdown-item dropdown-item-with-submenu"
-                onMouseEnter={() => setHoveredSubmenu('color')}
-                onMouseLeave={() => setHoveredSubmenu(null)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const newSubmenu = clickedSubmenu === 'color' ? null : 'color';
+                  setClickedSubmenu(newSubmenu);
+                  setHoveredSubmenu(newSubmenu);
+                }}
+                onMouseEnter={() => {
+                  if (!clickedSubmenu || clickedSubmenu === 'color') {
+                    setHoveredSubmenu('color');
+                  }
+                }}
+                onMouseLeave={() => {
+                  if (clickedSubmenu !== 'color') {
+                    setHoveredSubmenu(null);
+                  }
+                }}
               >
                 <div className="dropdown-item-content">
                   <span className="dropdown-item-icon">🎨</span>
@@ -288,13 +339,16 @@ export default function NodeSidebar({
                 </div>
                 <span className="submenu-arrow">▶</span>
                 
-                {hoveredSubmenu === 'color' && (
+                {(hoveredSubmenu === 'color' || clickedSubmenu === 'color') && (
                   <div 
                     className="modern-submenu modern-submenu-color"
-                    style={{
-                      left: `${submenuPosition.left}px`,
-                      top: `${submenuPosition.top}px`,
+                    onMouseEnter={() => setHoveredSubmenu('color')}
+                    onMouseLeave={() => {
+                      if (clickedSubmenu !== 'color') {
+                        setHoveredSubmenu(null);
+                      }
                     }}
+                    onClick={(e) => e.stopPropagation()}
                   >
                     <div className="submenu-color-inputs">
                       <input
@@ -328,8 +382,22 @@ export default function NodeSidebar({
 
               <div
                 className="dropdown-item dropdown-item-with-submenu"
-                onMouseEnter={() => setHoveredSubmenu('width')}
-                onMouseLeave={() => setHoveredSubmenu(null)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const newSubmenu = clickedSubmenu === 'width' ? null : 'width';
+                  setClickedSubmenu(newSubmenu);
+                  setHoveredSubmenu(newSubmenu);
+                }}
+                onMouseEnter={() => {
+                  if (!clickedSubmenu || clickedSubmenu === 'width') {
+                    setHoveredSubmenu('width');
+                  }
+                }}
+                onMouseLeave={() => {
+                  if (clickedSubmenu !== 'width') {
+                    setHoveredSubmenu(null);
+                  }
+                }}
               >
                 <div className="dropdown-item-content">
                   <span className="dropdown-item-icon">📏</span>
@@ -338,13 +406,16 @@ export default function NodeSidebar({
                 </div>
                 <span className="submenu-arrow">▶</span>
                 
-                {hoveredSubmenu === 'width' && (
+                {(hoveredSubmenu === 'width' || clickedSubmenu === 'width') && (
                   <div 
                     className="modern-submenu modern-submenu-width"
-                    style={{
-                      left: `${submenuPosition.left}px`,
-                      top: `${submenuPosition.top}px`,
+                    onMouseEnter={() => setHoveredSubmenu('width')}
+                    onMouseLeave={() => {
+                      if (clickedSubmenu !== 'width') {
+                        setHoveredSubmenu(null);
+                      }
                     }}
+                    onClick={(e) => e.stopPropagation()}
                   >
                     <div className="submenu-width-controls">
                       <input
@@ -394,32 +465,43 @@ export default function NodeSidebar({
         <div
           ref={actionsMenuRef}
           className="modern-menu-item"
-          onMouseEnter={() => setHoveredMenu('actions')}
-          onMouseLeave={(e) => {
-            if (!isClickingAction && !e.currentTarget.querySelector('.modern-dropdown')?.contains(e.relatedTarget)) {
-              setHoveredMenu(null);
-            }
-          }}
         >
-          <button className="modern-menu-button">
+          <button 
+            className="modern-menu-button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const newMenu = clickedMenu === 'actions' ? null : 'actions';
+              setHoveredMenu(newMenu);
+              setClickedMenu(newMenu === 'actions' ? 'actions' : null);
+            }}
+            onMouseEnter={() => {
+              if (!clickedMenu || clickedMenu === 'actions') {
+                setHoveredMenu('actions');
+              }
+            }}
+            onMouseLeave={(e) => {
+              // Only close on mouse leave if not clicked
+              if (clickedMenu !== 'actions' && !isClickingAction && !e.currentTarget.parentElement.querySelector('.modern-dropdown')?.contains(e.relatedTarget)) {
+                setHoveredMenu(null);
+              }
+            }}
+          >
             <span className="menu-icon">⚙️</span>
             <span className="menu-label">Actions</span>
             <span className="menu-arrow">▶</span>
           </button>
           
-          {hoveredMenu === 'actions' && (
+          {(hoveredMenu === 'actions' || clickedMenu === 'actions') && (
             <div 
               className="modern-dropdown"
-              style={{
-                left: `${dropdownPosition.left}px`,
-                top: `${dropdownPosition.top}px`,
-              }}
               onMouseEnter={() => setHoveredMenu('actions')}
               onMouseLeave={(e) => {
-                if (!isClickingAction && !e.currentTarget.parentElement?.contains(e.relatedTarget)) {
+                // Don't close if clicked or clicking or moving to menu button
+                if (clickedMenu !== 'actions' && !isClickingAction && !e.currentTarget.parentElement?.contains(e.relatedTarget)) {
                   setHoveredMenu(null);
                 }
               }}
+              onClick={(e) => e.stopPropagation()}
             >
               <div 
                 className="dropdown-item" 
